@@ -138,7 +138,10 @@ const Rangda = (() => {
     }
   }
 
-  function drawLantai(g, b, time) {
+  // Barong digambar tegak oleh tampilan 3D; di 2D digambar di drawLantai.
+  const teman = b => aktif(b) ? { id: 'barong', x: b.barongX, y: b.barongY - 14 } : null;
+
+  function drawLantai(g, b, time, tiga) {
     if (!aktif(b)) return;
     // Perisai Cahaya Barong di lantai (posisi berdiri kunci!)
     const bx = Math.round(b.barongX), by = Math.round(b.barongY);
@@ -147,7 +150,7 @@ const Rangda = (() => {
     g.beginPath(); g.arc(bx, by, r, 0, Math.PI * 2); g.fill();
     g.strokeStyle = '#ffd766'; g.lineWidth = 2.5;
     g.beginPath(); g.arc(bx, by, r, 0, Math.PI * 2); g.stroke();
-    g.drawImage(Sprites.chars.barong.up[0], bx - 8, by - 36);
+    if (!tiga) g.drawImage(Sprites.chars.barong.up[0], bx - 8, by - 36);
   }
 
   function drawJatuh(g, b, time) {
@@ -159,6 +162,6 @@ const Rangda = (() => {
     g.beginPath(); g.arc(x, y, 4, 0, Math.PI * 2); g.fill();
   }
 
-  return { baru, mulai, aktif, update, tebas, draw, drawLantai, drawJatuh, bar: Bos.bar };
+  return { baru, mulai, aktif, update, tebas, draw, teman, drawLantai, drawJatuh, bar: Bos.bar };
 })();
 Pura.bos.modul = Rangda;

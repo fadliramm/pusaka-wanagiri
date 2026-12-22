@@ -98,9 +98,9 @@ const Bos = (() => {
     if (b.state === 'lumpuh') for (let i = 0; i < 3; i++) { const a = time * 4 + i * 2.1; g.fillStyle = '#ffe08a'; g.fillRect(Math.round(x + Math.cos(a) * 16) - 1, Math.round(Y - 2 + Math.sin(a) * 4) - 1, 3, 3); }
   }
 
-  function bar(g, b, vw, kiri = 0, nama = '') {
+  function bar(g, b, vw, kiri = 0, nama = '', y = 8) {
     const w = Math.min(148, Math.max(96, vw - kiri - 16));
-    const x = Math.min(vw - w - 8, Math.max(kiri + 6, Math.round(vw / 2 - w / 2))), y = 8;
+    const x = Math.min(vw - w - 8, Math.max(kiri + 6, Math.round(vw / 2 - w / 2)));
     g.fillStyle = '#2b1a17'; g.fillRect(x - 2, y - 2, w + 4, 9);
     g.fillStyle = '#5b2a2a'; g.fillRect(x, y, w, 5);
     const isi = Math.max(0, Math.round(w * b.hp / (b.penuh || HP_BABAK * 3)));

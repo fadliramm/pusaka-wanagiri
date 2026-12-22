@@ -484,10 +484,12 @@ const Diorama3D = (() => {
       let tz = Math.max(70, Math.min(map.PY - 60, fz + potraitShiftZ));
       let zoom = (bosAktif ? 1.18 : mode === 'judul' ? 1.12 : 1.0) * potraitZoom;
       // Lawan bos: kepala bos harus tampak di bawah papan nyawa, dan pemain tetap di atas tepi bawah.
+      // Di HP, pemain juga harus di atas kotak petunjuk.
+      const batasPemain = potrait ? Math.min(-0.1, -1 + (cssW <= 600 ? 570 : 340) / cssH) : cssH <= 500 ? -0.4 : -0.58;
       if (bosAktif) for (; ; zoom += 0.01) {
         const jauh = 198 * zoom, miring = Math.atan2(jauh - 6, jauh), th = Math.tan(FOV / 2);
         const batas = (y, z, ny) => z - jauh + (jauh - y) / Math.tan(miring - Math.atan(ny * th));
-        const atas = batas(TINGGI_BOS, bos.y, 0.68), bawah = batas(0, player.y, -0.58);
+        const atas = batas(TINGGI_BOS, bos.y, 0.68), bawah = batas(0, player.y, batasPemain);
         if (bawah <= atas || zoom >= 1.6 * potraitZoom) { tz = Math.min(atas, Math.max(bawah, tz)); break; }
       }
       const camH = 198 * zoom, camD = 198 * zoom;

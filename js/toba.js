@@ -96,7 +96,10 @@ const Toba = (() => {
           'Dulu aku menangkap ikan emas yang menjelma menjadi istriku. Ia hanya minta satu janji: jangan pernah mengungkit asal-usulnya.',
           'Suatu siang aku lupa diri karena lapar dan amarah. Aku melanggar janji itu di depan Samosir. Sejak itu istriku kembali ke air.',
           'Hutan hulu di utara menyimpan tiga sisik emas kenangan kami. Carilah ketiganya, mungkin ia mau mendengar kita lagi.',
+          ...(s.sisik >= 3 ? ['Jaka: "Ketiganya sudah kutemukan, Pak. Akan kutunjukkan kepada Samosir."'] : []),
         ],
+        // Sisik bisa saja sudah diambil sebelum tugas ini diberikan.
+        after() { if (s.sisik >= 3) s.quest = 30; },
       };
       if (s.quest === 30) return { lines: ['Kau sudah menemukan ketiga sisik emasnya! Tunjukkan dulu kepada Samosir, ia pasti sangat merindukannya.'] };
       if (s.quest === 31) return { lines: ['Katakan kepadanya aku tidak meminta dimaafkan begitu saja... aku hanya ingin meminta maaf dengan sungguh-sungguh.'] };

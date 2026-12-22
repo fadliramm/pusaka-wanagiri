@@ -3,7 +3,7 @@
 const Kala = (() => {
   const HP_BABAK = 24, CX = 352, CY = 204, R_TARGET = 34;
   const PETUNJUK = [
-    'Tebas (Spasi/Tebas) TEPAT saat cincin cahaya yang mengecil masuk ke lingkaran emas di lantai!',
+    'Tebas TEPAT saat cincin cahaya mengecil sampai lingkaran emas di lantai! Terlalu cepat berarti ketukan itu hangus.',
     'Babak 2! Irama lesung & gong makin cepat, ditambah bola bayangan gerhana — jaga fokus!',
     'Babak terakhir! Dua ketukan beruntun — tebas tepat pada irama untuk memuntahkan matahari!',
   ];
@@ -11,13 +11,18 @@ const Kala = (() => {
   const baru = () => ({
     x: 352, y: 146, z: 0, hp: HP_BABAK * 3, penuh: HP_BABAK * 3, babak: 0,
     state: 'diam', t: 0, kedip: 0, jalan: 0,
-    ritme: 0, durasi: 1.65, sudahBunyi: false, suksesKetuk: 0, serangT: 2.2,
+    ritme: 0, durasi: 1.65, sudahBunyi: false, kenaKetuk: false, tebasLama: false, suksesKetuk: 0, serangT: 2.2,
   });
   const aktif = b => !!b && !['diam', 'kalah'].includes(b.state);
   const zonaPas = b => b.ritme >= 0.78 && b.ritme <= 1.08;
 
+  function mulaiIrama(b) {
+    b.state = 'irama'; b.ritme = 0; b.suksesKetuk = 0; b.sudahBunyi = false; b.kenaKetuk = false;
+    b.durasi = [1.65, 1.42, 1.24][b.babak];
+  }
+
   function mulai(b, api) {
-    b.state = 'irama'; b.ritme = 0; b.durasi = 1.65; b.suksesKetuk = 0; b.serangT = 2.0; b.sudahBunyi = false;
+    mulaiIrama(b); b.serangT = 2.0;
     api.pesan(PETUNJUK[0], 6);
   }
 
@@ -26,22 +31,20 @@ const Kala = (() => {
     b.kedip -= dt;
     if (!aktif(b)) return;
     b.jalan += dt;
+    const menebas = p.tebas > 0 || p.putar > 0, tebasBaru = menebas && !b.tebasLama;
+    b.tebasLama = menebas;
 
     if (b.state === 'lumpuh') {
       b.t -= dt;
       if (b.t <= 0) {
-        b.state = 'irama'; b.ritme = 0; b.suksesKetuk = 0; b.sudahBunyi = false;
-        b.durasi = b.babak === 0 ? 1.65 : b.babak === 1 ? 1.42 : 1.24;
+        mulaiIrama(b);
         api.pesan('Batara Kala pulih! Ikuti lagi irama lesung & gong!', 2.6);
       }
       return;
     }
     if (b.state === 'raung') {
       b.t -= dt;
-      if (b.t <= 0) {
-        b.state = 'irama'; b.ritme = 0; b.suksesKetuk = 0; b.sudahBunyi = false;
-        b.durasi = b.babak === 1 ? 1.42 : 1.24;
-      }
+      if (b.t <= 0) mulaiIrama(b);
       return;
     }
 
@@ -55,7 +58,11 @@ const Kala = (() => {
     }
 
     // Cek apakah Jaka menebas tepat pada irama (berfungsi dari mana saja di arena, termasuk layar sentuh!)
-    if ((p.tebas > 0 || p.putar > 0) && zonaPas(b) && !b.kenaKetuk) {
+    // Yang dihitung hanya awal tebasan, jadi menebas asal-asalan menghanguskan ketukan.
+    if (tebasBaru && !b.kenaKetuk && b.ritme > 0.5 && b.ritme < 0.78) {
+      b.kenaKetuk = true; b.suksesKetuk = 0;
+      api.bunyi('tang'); api.pop(CX, CY - 24, 'TERLALU CEPAT', '#c9b8e8');
+    } else if (tebasBaru && zonaPas(b) && !b.kenaKetuk) {
       b.kenaKetuk = true;
       b.suksesKetuk++;
       const butuh = b.babak === 2 ? 2 : 1;

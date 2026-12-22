@@ -314,7 +314,12 @@
     terapkanKustom(S.kustom);
     if (!S.pustaka) S.pustaka = {};
     if (!S.rekorBos) S.rekorBos = {};
-    if (!S.dongengLihat) S.dongengLihat = {};
+    // Simpanan lama: bab yang sudah dilewati tidak memutar dongengnya lagi (tetap bisa ditonton dari Jurnal).
+    S.dongengLihat = { ...S.dongengLihat };
+    if (typeof Dongeng !== 'undefined') Dongeng.KISAH.forEach((k, i) => {
+      const lanjutan = Dongeng.KISAH[i + 1];
+      if ((S.kunjung && S.kunjung[k.peta]) || (lanjutan ? lanjutan.buka(S) : S.quest >= 46)) S.dongengLihat[k.bab] = true;
+    });
     S.nyawa = S.maks;
     Jurnal.sinkronPustaka(S);
     if (S.quest >= 4) Desa.bukaGapura();
@@ -1420,7 +1425,13 @@
       document.body.classList.toggle('duel', bosAktif());
       if (pakai3D()) {
         renderHudHD();
-        if (bosAktif()) Bos.bar(g, bos, vw, 110, map.bos.nama);
+        if (bosAktif()) {
+          // Layar tegak: papan nyawa bos turun ke sebelah tombol Menu supaya tidak tertutup nyawa pemain.
+          if (innerHeight > innerWidth) {
+            const m = document.body.classList.contains('sentuhAktif') ? $('tombolJeda').getBoundingClientRect().top : 82;
+            Bos.bar(g, bos, vw, Math.round(120 / innerWidth * vw), map.bos.nama, Math.round((m + 4) / innerHeight * vh));
+          } else Bos.bar(g, bos, vw, 110, map.bos.nama);
+        }
         return;
       }
       for (let i = 0; i < S.maks; i++) g.drawImage(i < S.nyawa ? Sprites.melati : Sprites.melatiKosong, 5 + i * 14, 5);

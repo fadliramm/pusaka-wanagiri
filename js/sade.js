@@ -62,9 +62,10 @@ const Sade = (() => {
           'Aku sudah mengambil keputusan: saat laut surut nanti, aku akan menyatu menjadi cahaya laut nyale supaya semua orang mendapat berkah, bukan perang.',
           'Sebelum fajar tiba, tolong temui ketiga pangeran dan kumpulkan 3 Tanda Damai di Bukit Merese di utara, agar amarah mereka tidak menelan pantai ini.',
         ],
-        after() { s.quest = 41; },
+        // Tanda Damai bisa saja sudah diambil sebelum tugas ini diberikan.
+        after() { s.quest = s.tandaDamai >= 3 ? 42 : 41; },
       };
-      if (s.quest === 41) return { lines: ['Ketiga pangeran berdiri di sekitar alun-alun, dan tiga Tanda Damai tersebar di Bukit Merese di utara. Bicaralah pada hati mereka, Jaka.'] };
+      if (s.quest === 41) return { lines: ['Ketiga pangeran berdiri di sekitar alun-alun, dan tiga Tanda Damai tersebar di Bukit Merese di utara. Bicaralah pada hati mereka, Jaka.'], after() { if (s.tandaDamai >= 3) s.quest = 42; } };
       if (s.quest === 42) return {
         lines: [
           'Kau sudah membawa ketiga Tanda Damai! Terima kasih, Jaka... sekarang mereka akhirnya mau mendengar.',

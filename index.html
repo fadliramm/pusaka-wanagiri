@@ -206,7 +206,7 @@
   #dongeng .dHead { text-align: center; }
   #dongeng #dongengJudul { font-size: clamp(22px, 3.6vmin, 34px); color: #f2c55c; text-shadow: 0 2px 0 #1d100d; }
   #dongeng #dongengAsal { font-size: 15px; color: #d9c7a3; margin-top: 2px; }
-  #dongeng .dFrame { position: relative; width: min(780px, 94vw); aspect-ratio: 16 / 9; border: 4px solid #d9a657; outline: 4px solid #2b1a17; border-radius: 6px; overflow: hidden; box-shadow: 0 14px 40px rgba(0, 0, 0, .75); background: #140c0c; }
+  #dongeng .dFrame { position: relative; flex-shrink: 0; width: min(780px, 94vw, calc((100vh - 220px) * 16 / 9)); aspect-ratio: 16 / 9; border: 4px solid #d9a657; outline: 4px solid #2b1a17; border-radius: 6px; overflow: hidden; box-shadow: 0 14px 40px rgba(0, 0, 0, .75); background: #140c0c; }
   #dongeng #dongengCanvas { width: 100%; height: 100%; display: block; }
   #dongeng .dProgWrap { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(20, 12, 10, .75); }
   #dongeng #dongengProg { height: 100%; width: 33%; background: linear-gradient(90deg, #d9a657, #fff0a8); transition: width .35s ease; }
@@ -225,6 +225,20 @@
   #pesan { position: fixed; left: 50%; bottom: 13vh; transform: translateX(-50%); max-width: 90vw; padding: 9px 20px; font-size: 20px; text-align: center; background: rgba(43, 26, 23, .9); border: 2px solid #d9a657; border-radius: 4px; }
   .mulai.duel #pesan { bottom: 8vh; }
   @media (max-height: 500px) { #pesan { font-size: 13px; padding: 5px 10px; width: max-content; max-width: 38vw; } }
+  /* HP tegak: tiap papan punya barisnya sendiri, dan petunjuk duduk di atas tombol sentuh. */
+  @media (max-width: 600px) and (orientation: portrait) {
+    #tujuan { top: calc(max(8px, env(safe-area-inset-top)) + 32px); }
+    #minimap { top: calc(max(8px, env(safe-area-inset-top)) + 96px); }
+    #arenaHud { top: calc(max(8px, env(safe-area-inset-top)) + 32px); }
+    #pesan { font-size: 14px; padding: 7px 12px; width: max-content; max-width: 88vw; }
+    body.sentuhAktif #pesan, body.sentuhAktif.mulai.duel #pesan { bottom: calc(max(22px, env(safe-area-inset-bottom)) + 184px); }
+  }
+  @media (max-height: 460px) and (orientation: landscape) {
+    #dongeng { gap: 6px; padding: 8px 12px; }
+    #dongeng #dongengAsal { display: none; }
+    #dongeng .dTeksBox { min-height: 0; padding: 6px 12px; }
+    #dongeng .dFrame { width: min(94vw, calc((100vh - 170px) * 16 / 9)); }
+  }
   #tamat { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 20px; text-align: center; font-size: 21px; line-height: 1.5; }
   #tamat p { max-width: 34em; }
   #babIsi .catatan { color: #f2c55c; }

@@ -295,15 +295,17 @@ const Dongeng = (() => {
 
   function loopAnim(now) {
     if (!aktif) return;
-    const dt = Math.min(0.05, (now - aktif.prev) / 1000);
+    const ini = aktif;
+    const dt = Math.max(0, Math.min(0.05, (now - aktif.prev) / 1000));
     aktif.prev = now;
     aktif.t += dt;
     gambarAdegan(ctx, canvas.width, canvas.height, aktif.kisah, aktif.idx, aktif.t);
     if (aktif.autoT > 0) {
       aktif.autoT -= dt;
-      if (aktif.autoT <= 0) { lanjut(); return; }
+      if (aktif.autoT <= 0) lanjut();
     }
-    raf = requestAnimationFrame(loopAnim);
+    // Tetap berputar sesudah adegan berganti sendiri; berhenti hanya kalau dongeng ini sudah ditutup.
+    if (aktif === ini) raf = requestAnimationFrame(loopAnim);
   }
 
   function putar(bab, api, selesai) {
