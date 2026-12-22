@@ -271,6 +271,7 @@ const Jurnal = (() => {
         ['misi', 'Jurnal & Misi'],
         ['peta', 'Peta Nusantara'],
         ['pustaka', `Pustaka (${p.pustaka}/${PUSTAKA.length})`],
+        ['dongeng', 'Dongeng Bab'],
         ['tantangan', 'Tantangan Bos'],
       ].map(([id, label]) => `<button data-jtab="${id}" class="${tab === id ? 'aktif' : ''}">${label}</button>`).join('');
 
@@ -335,6 +336,17 @@ const Jurnal = (() => {
           if (!st || !st.temu) return `<div class="jBest lock"><div class="jBestImg">?</div><div><strong>???</strong><small>Belum ditemui</small><p>Jelajahi negeri untuk membuka catatan ini.</p></div></div>`;
           return `<div class="jBest"><img src="${getIkon(e)}" alt=""><div><strong>${e.nama}</strong><small>${e.jenis} · ${e.asal}${st.kalah ? ` · Dikalahkan ${st.kalah}×` : ''}</small><p>${e.ket}</p><p class="jTip">Taktik: ${e.taktik}</p></div></div>`;
         }).join('')}</div>`;
+      } else if (tab === 'dongeng') {
+        const kisah = typeof Dongeng !== 'undefined' ? Dongeng.KISAH : [];
+        isi = `
+          <div class="jCard">
+            <h3>Dongeng Hidup Nusantara (Narasi Ki Dalang)</h3>
+            <p class="jStat">Putar ulang kisah legenda rakyat dari setiap bab yang sudah kamu buka, lengkap dengan animasi dan suara narasi Bahasa Indonesia.</p>
+            <div class="jList">${kisah.map(k => {
+              const buka = k.buka(S);
+              return `<div class="jItem ${buka ? 'ok' : ''}"><span><b>${k.judul}</b><small>${k.asal}</small></span><button data-dongeng="${k.bab}"${buka ? '' : ' disabled'}>${buka ? '▶ Tonton' : 'Terkunci'}</button></div>`;
+            }).join('')}</div>
+          </div>`;
       } else {
         const rushBuka = S.quest >= 27, rush8Buka = S.quest >= 51;
         const rekorBos = S.rekorBos || {}, rekorRush = S.rekorRush || null, rekorRush8 = S.rekorRush8 || null;
@@ -387,7 +399,7 @@ const Jurnal = (() => {
     }
     function tombol(code) {
       if (code === 'Escape' || code === 'KeyP' || code === 'Tab') return tutup();
-      const tabs = ['misi', 'peta', 'pustaka', 'tantangan'];
+      const tabs = ['misi', 'peta', 'pustaka', 'dongeng', 'tantangan'];
       if (code === 'ArrowRight' || code === 'KeyD') { tab = tabs[(tabs.indexOf(tab) + 1) % tabs.length]; gambar(); }
       if (code === 'ArrowLeft' || code === 'KeyA') { tab = tabs[(tabs.indexOf(tab) + tabs.length - 1) % tabs.length]; gambar(); }
     }
@@ -397,6 +409,7 @@ const Jurnal = (() => {
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.jtutup) return tutup();
       if (b.dataset.jtab) { tab = b.dataset.jtab; gambar(); return; }
+      if (b.dataset.dongeng) { tutup(); api.putarDongeng(Number(b.dataset.dongeng)); return; }
       if (b.dataset.bos) { tutup(); api.mulaiArena(b.dataset.bos, false); return; }
       if (b.dataset.rush) { tutup(); api.mulaiArena('buto', Number(b.dataset.rush) || 4); return; }
     });

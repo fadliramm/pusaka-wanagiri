@@ -45,6 +45,7 @@
     tandaDamai: 0, songket: 0, songketBerkah: false, nyaleBatu: {}, jalanNyale: false, cahayaFajar: false, tamat7: false,
     // Bab 8
     lenteraKala: false, kerisDilebur: false, tamat8: false, rekorRush8: null,
+    dongengLihat: {},
   };
   const TUJUAN = [
     'Bicaralah dengan Empu Wira', 'Temui Mbok Randa di timur laut alun-alun', 'Kembalilah kepada Empu Wira',
@@ -190,6 +191,11 @@
       if (!e.repeat) jurnal.tombol(e.code);
       return;
     }
+    if (mode === 'dongeng') {
+      e.preventDefault();
+      if (!e.repeat && typeof Dongeng !== 'undefined') Dongeng.tombol(e.code);
+      return;
+    }
     if (e.code === 'Escape' && !e.repeat && (mode === 'cerita' || mode === 'main')) { e.preventDefault(); if (mode === 'cerita') mulaiBermain(); else bukaJeda(); return; }
     if (mode === 'panel') { if (e.code !== 'KeyM') e.preventDefault(); if (!e.repeat || DIRS[e.code]) tas.tombol(e.code, DIRS[e.code]); if (e.code !== 'KeyM') return; }
     if (mode === 'main' && !e.repeat) {
@@ -223,7 +229,7 @@
   addEventListener('pointerdown', e => {
     if (e.button === 2) return;
     siapkanSuara();
-    if (mode === 'panel' || mode === 'jurnal' || mode === 'judul' || mode === 'jeda') return;
+    if (mode === 'panel' || mode === 'jurnal' || mode === 'judul' || mode === 'jeda' || mode === 'dongeng') return;
     if (mode === 'main') {
       const r = screen.getBoundingClientRect();
       const sx = (e.clientX - r.left) / r.width * vw, sy = (e.clientY - r.top) / r.height * vh;
@@ -287,11 +293,12 @@
     terapkanKustom(S.kustom);
     if (!S.pustaka) S.pustaka = {};
     if (!S.rekorBos) S.rekorBos = {};
+    if (!S.dongengLihat) S.dongengLihat = {};
     S.nyawa = S.maks;
     Jurnal.sinkronPustaka(S);
     if (S.quest >= 4) Desa.bukaGapura();
     if (S.candiAman) for (const m of Hutan.enemies) if (m.sekali) sudahKalah.add(m);
-    const ke = MAPS[d.peta] || Desa, p = d.pos;
+    const ke = d.peta === 'gerhana' && S.quest >= 51 ? Desa : MAPS[d.peta] || Desa, p = d.pos;
     masuk(ke.id, ke.start);
     if (p && !ke.dungeon && Number.isFinite(p.x) && Number.isFinite(p.y) && !blocked(p.x, p.y, player)) { Object.assign(player, { x: p.x, y: p.y, dir: ARAH[p.dir] ? p.dir : 'down' }); snap = true; }
     player.kebal = 2;
@@ -316,6 +323,7 @@
   function mulaiBermain() {
     $('cerita').hidden = true; document.body.classList.remove('bercerita');
     fade = 0; mode = 'main'; masuk('desa', Desa.start); refreshHud(); kontrol.segarkanTampil(); simpan();
+    cekDongengBab('desa');
   }
 
   const teks = t => t.replace(/\bJaka\b/g, () => S.nama);
@@ -335,7 +343,7 @@
   function action() {
     if (mode === 'judul' || mode === 'jeda' || mode === 'jurnal') return;
     if (mode === 'cerita') return adeganLanjut();
-    if (mode === 'tamat') { if (fade >= 0.8) { $('tamat').hidden = true; fade = 0; mode = 'main'; kontrol.segarkanTampil(); } return; }
+    if (mode === 'tamat') { if (fade >= 0.8) { $('tamat').hidden = true; fade = 0; mode = 'main'; kontrol.segarkanTampil(); if (S.quest >= 51 && map === Gerhana) pindah('desa'); } return; }
     if (mode === 'kalah' && fade >= 1) return bangun();
     if (mode === 'dialog') return nextLine();
     if (mode !== 'main') return;
@@ -498,7 +506,7 @@
     if (t.id) t.dir = t.home;
     talk = null; mode = 'main'; $('dialog').hidden = true; $('potret').classList.remove('bicara'); if ($('potretHd')) $('potretHd').classList.remove('bicara');
     kontrol.segarkanTampil();
-    if (after) { after(api); if (!senyap) BUNYI[/Sumur|Pancuran|Gentong/.test(t.name) ? 'sehat' : 'penting'](); refreshHud(); simpan(); }
+    if (after) { after(api); segarkanWarga(); if (!senyap) BUNYI[/Sumur|Pancuran|Gentong/.test(t.name) ? 'sehat' : 'penting'](); refreshHud(); simpan(); }
     if (!arena) {
       if (S.quest === 8 && !S.tamat) { S.tamat = true; akhirBab(0); }
       if (S.quest === 14 && !S.tamat2) { S.tamat2 = true; akhirBab(1); }
@@ -520,6 +528,13 @@
     a: Math.random() * 6.28, kx: 0, ky: 0, kedip: 0, bawa: 0, left: false, dir: 'down', langkah: 0,
   });
 
+  // Warga yang baru muncul atau pergi sesudah percakapan. Yang tepat di tempat pemain menunggu dulu.
+  function segarkanWarga() {
+    const ada = new Set(map.npcs);
+    map.npcs.splice(0, Infinity, ...map.semua.filter(n => (!n.muncul || n.muncul(S)) && (ada.has(n) || Math.abs(player.x - n.x) >= 12 || Math.abs(player.y - n.y) >= 9)));
+    for (const n of new Set([...ada, ...map.npcs])) if (ada.has(n) !== map.npcs.includes(n)) puff(n.x, n.y - 10, '#ffe08a', 12);
+  }
+
   function masuk(id, pos) {
     map = MAPS[id];
     Object.assign(player, { x: pos.x, y: pos.y, dir: pos.dir, kx: 0, ky: 0, tebas: 0, putar: 0, guling: 0, moving: false });
@@ -537,6 +552,16 @@
     const n = $('tempat');
     n.textContent = arena ? `Tantangan: ${map.bos.nama}` : map.nama;
     n.classList.remove('tampil'); void n.offsetWidth; n.classList.add('tampil');
+  }
+
+  function cekDongengBab(mapId) {
+    if (arena || mode !== 'main' || typeof Dongeng === 'undefined') return;
+    if (!S.dongengLihat) S.dongengLihat = {};
+    const k = Dongeng.KISAH.find(x => x.peta === mapId);
+    if (!k || S.dongengLihat[k.bab]) return;
+    S.dongengLihat[k.bab] = true;
+    simpan();
+    Dongeng.putar(k.bab, api);
   }
 
   function mulaiArena(bosId, rush) {
@@ -596,6 +621,8 @@
     geser: (dx, dy) => slide(player, dx, dy), geserBenda: (o, dx, dy) => slide(o, dx, dy),
     panggil(d) { enemies.push(buatMusuh(d)); catatPustaka(d.type); puff(d.x, d.y - 8, '#a9b3bb', 12); },
     aturMode(m) { mode = m; player.moving = false; tahanSerang = false; held.clear(); kontrol.segarkanTampil(); },
+    setelan: () => setelan, bisu: () => bisu,
+    putarDongeng(bab, cb) { if (typeof Dongeng !== 'undefined') Dongeng.putar(bab, api, cb); },
     tidur: () => pindah('#tidur'), mulaiArena,
     bukaDialogKhusus({ id, name, x, y, lines, after }) {
       openDialog({ id, name, x: x || player.x, y: y || player.y, home: 'down', bicara: () => ({ lines, after }) });
@@ -1126,7 +1153,7 @@
           else { const ke = MAPS[tujuanPindah]; masuk(tujuanPindah, (ke.dari && ke.dari[map.id]) || ke.start); }
           tujuanPindah = null; simpan();
         }
-      } else { fade -= dt * 3; if (fade <= 0) { fade = 0; mode = 'main'; kontrol.segarkanTampil(); } }
+      } else { fade -= dt * 3; if (fade <= 0) { fade = 0; mode = 'main'; kontrol.segarkanTampil(); cekDongengBab(map.id); } }
     } else if (mode === 'kalah') {
       fade = Math.min(1, fade + dt * 0.9);
       if (fade >= 1 && $('kalah').hidden) {
@@ -1430,7 +1457,7 @@
         }
         fg.globalAlpha = 1;
         if (map.gambarBawah) map.gambarBawah(fg, time);
-        if (bos && map.bos.modul.drawLantai) map.bos.modul.drawLantai(fg, bos, time);
+        if (bos && map.bos.modul.drawLantai) map.bos.modul.drawLantai(fg, bos, time, true);
         for (const h of hamparan) drawHamparan(h, fg);
       },
       drawTopHook(tg) {
@@ -1714,7 +1741,7 @@
 
   let prev = performance.now();
   function loop(now) {
-    const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+    const dt = Math.max(0, Math.min(0.05, (now - prev) / 1000)); prev = now; // bingkai pertama bisa bernilai minus
     update(dt); render();
     if ((miniT += dt) >= 0.12) { miniT = 0; segarkanMinimap(); }
     if (audio && !bisu && audio.state === 'running' && mode !== 'judul') {
