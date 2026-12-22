@@ -17,6 +17,19 @@ const SpritesHD = (() => {
     kelapa: 'assets/hd/kelapa.png',
     sumur: 'assets/hd/sumur.png',
     pagar: 'assets/hd/pagar.png',
+    hero_laki: 'assets/hd/hero_laki.png',
+    hero_perempuan: 'assets/hd/hero_perempuan.png',
+    npc_empu: 'assets/hd/npc_empu.png',
+    npc_mbok: 'assets/hd/npc_mbok.png',
+    npc_prajurit: 'assets/hd/npc_prajurit.png',
+    npc_saudagar: 'assets/hd/npc_saudagar.png',
+    npc_nyai: 'assets/hd/npc_nyai.png',
+    npc_kusir: 'assets/hd/npc_kusir.png',
+    npc_petani: 'assets/hd/npc_petani.png',
+    npc_rubayah: 'assets/hd/npc_rubayah.png',
+    npc_dayang: 'assets/hd/npc_dayang.png',
+    npc_jonggrang: 'assets/hd/npc_jonggrang.png',
+    npc_jonggrangBatu: 'assets/hd/npc_jonggrangBatu.png',
   };
 
   // Skala tampilan (lebar dunia dalam satuan peta) agar proporsinya serasi di ruang 3D
@@ -51,11 +64,26 @@ const SpritesHD = (() => {
   const totalPng = Object.keys(PNG_MAP).length;
   const listeners = [];
 
+  const charCache = {};
+  const portCache = {};
+  const ALIAS_NPC_PNG = { kusir2: 'kusir', kusir3: 'kusir', kusir4: 'kusir' };
+
+  function hapusCacheChar(id) {
+    for (const key of Object.keys(charCache)) if (key.startsWith(`${id}_`)) delete charCache[key];
+    delete portCache[id];
+  }
+
   for (const [k, url] of Object.entries(PNG_MAP)) {
     const im = new Image();
     im.onload = () => {
       imgs[k] = im;
       readyCount++;
+      if (k.startsWith('npc_')) {
+        const nid = k.slice(4);
+        hapusCacheChar(nid);
+        for (const [al, tgt] of Object.entries(ALIAS_NPC_PNG)) if (tgt === nid) hapusCacheChar(al);
+      }
+      if (k === 'hero_laki' || k === 'hero_perempuan') hapusCacheChar('jaka');
       for (const fn of listeners) fn(k, im);
     };
     im.onerror = () => { readyCount++; };
@@ -648,21 +676,242 @@ const SpritesHD = (() => {
   }
   bangunProcObj();
 
-  const charCache = {};
+  function hexToRgb(h) {
+    const v = parseInt((h || '#ffffff').slice(1), 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+
+  // Warnai ulang base PNG hand-painted Karakter Utama secara presisi per zona (baju, celana, rambut, sepatu) + aksesoris kepala!
+  const heroTintCache = {};
+  function buatBaseHeroTinted(kk) {
+    const wanita = kk.gender === 'perempuan';
+    const baseKey = wanita ? 'hero_perempuan' : 'hero_laki';
+    const im = imgs[baseKey];
+    if (!im) return null;
+    const cKey = `${baseKey}_${kk.rambut}_${kk.baju}_${kk.celanaModel}_${kk.celanaWarna}_${kk.sepatu}`;
+    if (heroTintCache[cKey]) return heroTintCache[cKey];
+
+    const rO = cariOpsi('rambut', kk.rambut);
+    const bO = cariOpsi('baju', kk.baju);
+    const cwO = cariOpsi('celanaWarna', kk.celanaWarna);
+    const spO = cariOpsi('sepatu', kk.sepatu);
+
+    const [br, bg, bb] = hexToRgb(bO.c);
+    const [cr, cg, cb] = hexToRgb(cwO.c);
+    const [hr, hg, hb] = hexToRgb(rO.warna);
+    const [sr, sg, sb] = hexToRgb(spO.c);
+    const pendek = kk.celanaModel === 'pendek';
+    const bTop = wanita ? 0.36 : 0.40, bBot = wanita ? 0.70 : 0.71;
+
+    const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+    const g = c.getContext('2d');
+    g.drawImage(im, 0, 0);
+    const id = g.getImageData(0, 0, c.width, c.height);
+    const d = id.data;
+    const W = c.width, H = c.height;
+
+    for (let y = 0; y < H; y++) {
+      const ny = y / H;
+      for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4;
+        const a = d[i + 3];
+        if (a < 24) continue;
+        const r = d[i], gr = d[i + 1], b = d[i + 2];
+        const mx = Math.max(r, gr, b), mn = Math.min(r, gr, b);
+        const sat = mx > 0 ? (mx - mn) / mx : 0;
+        const lum = (r * 0.299 + gr * 0.587 + b * 0.114) / 255;
+
+        if (ny < 0.37 && lum < 0.36 && sat < 0.45) {
+          // Zona rambut gelap: beri nuansa warna rambut pilihan (hitam/cokelat/mahoni)
+          const k = Math.max(0.18, lum / 0.34);
+          d[i]     = Math.min(255, Math.round(r * 0.42 + hr * k * 0.92));
+          d[i + 1] = Math.min(255, Math.round(gr * 0.42 + hg * k * 0.92));
+          d[i + 2] = Math.min(255, Math.round(b * 0.42 + hb * k * 0.92));
+        } else if (ny >= bTop && ny <= bBot && sat < 0.29 && lum > 0.42) {
+          // Zona baju netral (surjan/kebaya): lipatan & bayangan lukisan tetap terjaga 100%!
+          const shade = Math.min(1.18, lum / 0.84);
+          d[i]     = Math.min(255, Math.round(br * shade));
+          d[i + 1] = Math.min(255, Math.round(bg * shade));
+          d[i + 2] = Math.min(255, Math.round(bb * shade));
+        } else if (ny > bBot && ny <= 0.90 && sat < 0.25 && lum > 0.30) {
+          // Zona celana (panjang atau pendek)
+          if (pendek && ny > 0.805) {
+            const shade = Math.min(1.1, lum / 0.72);
+            d[i]     = Math.min(255, Math.round(224 * shade));
+            d[i + 1] = Math.min(255, Math.round(166 * shade));
+            d[i + 2] = Math.min(255, Math.round(122 * shade));
+          } else {
+            const shade = Math.min(1.18, lum / 0.72);
+            d[i]     = Math.min(255, Math.round(cr * shade));
+            d[i + 1] = Math.min(255, Math.round(cg * shade));
+            d[i + 2] = Math.min(255, Math.round(cb * shade));
+          }
+        } else if (ny > 0.905) {
+          // Zona sepatu / sandal
+          const isSkinFoot = sat > 0.28 && lum > 0.48 && spO.tipe === 'sandal';
+          if (!isSkinFoot) {
+            const shade = Math.min(1.15, Math.max(0.35, lum / 0.56));
+            const mix = spO.tipe === 'sandal' ? 0.55 : 0.82;
+            d[i]     = Math.min(255, Math.round(r * (1 - mix) + sr * shade * mix));
+            d[i + 1] = Math.min(255, Math.round(gr * (1 - mix) + sg * shade * mix));
+            d[i + 2] = Math.min(255, Math.round(b * (1 - mix) + sb * shade * mix));
+          }
+        }
+      }
+    }
+    g.putImageData(id, 0, 0);
+    // Garis keliman rapi kalau celana pendek
+    if (pendek) {
+      g.strokeStyle = 'rgba(51, 30, 20, 0.55)'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(W * 0.25, H * 0.805); g.lineTo(W * 0.78, H * 0.805); g.stroke();
+    }
+    // Trim sabuk/selendang warna baju + pita bakiak/selop
+    if (spO.strap) {
+      g.fillStyle = spO.strap; g.strokeStyle = '#331e14'; g.lineWidth = 1.5;
+      g.fillRect(W * 0.26, H * 0.935, W * 0.16, 4); g.fillRect(W * 0.58, H * 0.935, W * 0.18, 4);
+    }
+    heroTintCache[cKey] = c;
+    return c;
+  }
+
+  function gambarHeroPng(k, dir, frame) {
+    const kk = { ...KUSTOM_AWAL, ...(k || {}) };
+    const base = buatBaseHeroTinted(kk);
+    if (!base) return null;
+    const W = 128, H = 160, OUT = '#331e14';
+    const wanita = kk.gender === 'perempuan';
+    const rO = cariOpsi('rambut', kk.rambut);
+    const aO = cariOpsi('aksesoris', kk.aksesoris);
+    const bO = cariOpsi('baju', kk.baju);
+
+    return makeCanvas(W, H, g => {
+      const bob = (frame % 2) ? -4 : 0;
+      const tilt = frame === 1 ? 0.04 : frame === 3 ? -0.04 : 0;
+      const sc = Math.min((W - 14) / base.width, (H - 18) / base.height);
+      const dw = base.width * sc, dh = base.height * sc;
+
+      g.save();
+      g.translate(W / 2, H - 5 + bob);
+      if (dir === 'left') g.scale(-1, 1);
+      g.rotate(tilt);
+
+      const topY = -dh;
+      const hx = wanita ? dw * 0.04 : dw * 0.02;
+      const hy = topY + dh * (wanita ? 0.19 : 0.20);
+      const hr = dw * (wanita ? 0.42 : 0.36);
+
+      // Lapisan belakang: rambut panjang terurai / kuncir / sanggul tambahan
+      g.fillStyle = rO.warna; g.strokeStyle = OUT; g.lineWidth = 2.6;
+      if (rO.pola === 'gondrong') {
+        g.beginPath(); g.roundRect(hx - hr * 0.92, hy - hr * 0.2, hr * 1.84, dh * 0.34, 14); g.fill(); g.stroke();
+      } else if (rO.pola === 'kuncir') {
+        g.beginPath(); g.arc(hx - hr * 0.92, hy - hr * 0.1, hr * 0.34, 0, Math.PI * 2);
+        g.arc(hx + hr * 0.88, hy - hr * 0.1, hr * 0.34, 0, Math.PI * 2); g.fill(); g.stroke();
+      } else if (rO.pola === 'sanggul' && !wanita) {
+        g.beginPath(); g.arc(hx, topY + 2, hr * 0.42, 0, Math.PI * 2); g.fill(); g.stroke();
+      }
+
+      // Gambar tubuh hand-painted utama
+      g.drawImage(base, -dw / 2, topY, dw, dh);
+
+      // Lapisan depan: 7 Aksesoris Kepala Nusantara presisi di atas mahkota kepala!
+      const ay = topY + dh * (wanita ? 0.12 : 0.13);
+      if (aO.id === 'iket') {
+        g.fillStyle = gradLin(g, hx - hr, ay - 12, hx + hr, ay + 6, [[0, aO.warna], [1, '#7a221c']]);
+        g.strokeStyle = OUT; g.lineWidth = 2.4;
+        g.beginPath(); g.ellipse(hx, ay - 2, hr * 1.04, hr * 0.48, 0, Math.PI * 0.95, Math.PI * 2.05);
+        g.quadraticCurveTo(hx, ay + 6, hx - hr * 1.04, ay - 2); g.fill(); g.stroke();
+        g.fillStyle = bO.trim; g.beginPath(); g.roundRect(hx - hr, ay - 3, hr * 2, 4.5, 2); g.fill(); g.stroke();
+      } else if (aO.id === 'blangkon') {
+        g.fillStyle = gradLin(g, hx - hr, ay - 16, hx + hr, ay + 5, [[0, '#a66e40'], [0.6, '#6e4223'], [1, '#472814']]);
+        g.strokeStyle = OUT; g.lineWidth = 2.4;
+        g.beginPath(); g.ellipse(hx, ay - 1, hr * 1.06, hr * 0.62, 0, Math.PI * 0.96, Math.PI * 2.04);
+        g.quadraticCurveTo(hx, ay + 5, hx - hr * 1.06, ay - 1); g.fill(); g.stroke();
+        g.strokeStyle = '#e8ba54'; g.lineWidth = 1.7;
+        for (let i = -14; i <= 14; i += 7) { g.beginPath(); g.moveTo(hx + i - 2, ay - 2); g.lineTo(hx + i + 2, ay - 8); g.stroke(); }
+      } else if (aO.id === 'udeng') {
+        g.fillStyle = gradLin(g, hx - hr, ay - 16, hx + hr, ay + 4, [[0, '#ffffff'], [1, '#d6cfc0']]);
+        g.strokeStyle = OUT; g.lineWidth = 2.4;
+        g.beginPath(); g.roundRect(hx - hr * 1.04, ay - 7, hr * 2.08, 9, 4); g.fill(); g.stroke();
+        g.beginPath(); g.moveTo(hx - 9, ay - 4); g.lineTo(hx, ay - 20); g.lineTo(hx + 9, ay - 4); g.closePath(); g.fill(); g.stroke();
+        g.fillStyle = '#d9a657'; g.fillRect(hx - hr, ay - 1, hr * 2, 2);
+      } else if (aO.id === 'pita') {
+        const px = hx + hr * 0.65, py = ay - 6;
+        g.fillStyle = '#de4b6b'; g.strokeStyle = OUT; g.lineWidth = 2.2;
+        g.beginPath(); g.ellipse(px - 7, py, 8, 5, -0.35, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.beginPath(); g.ellipse(px + 7, py, 8, 5, 0.35, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.fillStyle = '#fff6dd'; g.beginPath(); g.arc(px, py, 4, 0, Math.PI * 2); g.fill(); g.stroke();
+      } else if (aO.id === 'bando') {
+        g.strokeStyle = '#e8ba54'; g.lineWidth = 4;
+        g.beginPath(); g.arc(hx, ay + 12, hr * 1.02, Math.PI * 1.15, Math.PI * 1.85); g.stroke();
+        for (const [fx, fy] of [[hx - 12, ay - 5], [hx, ay - 9], [hx + 12, ay - 5]]) {
+          g.fillStyle = '#fffdf5'; g.strokeStyle = OUT; g.lineWidth = 1.8;
+          g.beginPath(); g.arc(fx, fy, 4.8, 0, Math.PI * 2); g.fill(); g.stroke();
+          g.fillStyle = '#f5b82e'; g.beginPath(); g.arc(fx, fy, 2, 0, Math.PI * 2); g.fill();
+        }
+      } else if (aO.id === 'caping') {
+        g.fillStyle = gradLin(g, hx, ay - 24, hx, ay + 4, [[0, '#f0cc75'], [0.65, '#cfa048'], [1, '#996f2a']]);
+        g.strokeStyle = OUT; g.lineWidth = 2.6;
+        g.beginPath(); g.moveTo(hx, ay - 24); g.lineTo(hx + hr * 1.48, ay + 2);
+        g.quadraticCurveTo(hx, ay + 9, hx - hr * 1.48, ay + 2); g.closePath(); g.fill(); g.stroke();
+        g.strokeStyle = 'rgba(92, 60, 22, 0.35)'; g.lineWidth = 1.4;
+        for (const ox of [-18, -9, 0, 9, 18]) { g.beginPath(); g.moveTo(hx, ay - 22); g.lineTo(hx + ox, ay + 3); g.stroke(); }
+      }
+
+      g.restore();
+    });
+  }
+
+  let kustomAktif = { ...KUSTOM_AWAL };
+
+  function gambarPngChar(im, dir, frame) {
+    const W = 128, H = 160;
+    return makeCanvas(W, H, g => {
+      const bob = (frame % 2) ? -4 : 0;
+      const tilt = frame === 1 ? 0.035 : frame === 3 ? -0.035 : 0;
+      const sc = Math.min((W - 10) / im.width, (H - 12) / im.height);
+      const dw = im.width * sc, dh = im.height * sc;
+      g.save();
+      g.translate(W / 2, H - 6 + bob);
+      if (dir === 'left') g.scale(-1, 1);
+      g.rotate(tilt);
+      g.drawImage(im, -dw / 2, -dh, dw, dh);
+      g.restore();
+    });
+  }
+
+  function getNpcPng(id) {
+    const base = ALIAS_NPC_PNG[id] || id;
+    return imgs[`npc_${base}`] || null;
+  }
+
   function getChar(id, dir, frame) {
     if (!GAYA_CHAR[id]) return null;
     const key = `${id}_${dir}_${frame}`;
-    if (!charCache[key]) charCache[key] = gambarCharHD(id, dir, frame);
+    if (!charCache[key]) {
+      if (id === 'jaka') {
+        charCache[key] = gambarHeroPng(kustomAktif, dir, frame) || gambarCharHD(id, dir, frame);
+      } else {
+        const im = getNpcPng(id);
+        charCache[key] = im ? gambarPngChar(im, dir, frame) : gambarCharHD(id, dir, frame);
+      }
+    }
     return charCache[key];
   }
-  const portCache = {};
   function getPortrait(id) {
     if (!GAYA_CHAR[id]) return null;
     if (!portCache[id]) {
-      const full = getChar(id, 'down', 0);
-      const c = document.createElement('canvas'); c.width = 96; c.height = 96;
+      const im = id === 'jaka' ? null : getNpcPng(id);
+      const c = document.createElement('canvas'); c.width = 128; c.height = 128;
       const g = c.getContext('2d');
-      g.drawImage(full, 12, 8, 104, 104, 0, 0, 96, 96);
+      if (im) {
+        const crop = Math.min(im.width, im.height * 0.68);
+        const sx = (im.width - crop) / 2, sy = 0;
+        g.drawImage(im, sx, sy, crop, crop, 0, 0, 128, 128);
+      } else {
+        const full = getChar(id, 'down', 0);
+        g.drawImage(full, 12, 4, 104, 104, 0, 0, 128, 128);
+      }
       portCache[id] = c.toDataURL();
     }
     return portCache[id];
@@ -675,12 +924,12 @@ const SpritesHD = (() => {
   }
 
   function setPemain(k) {
-    GAYA_CHAR.jaka = gayaDariKustom(k);
-    for (const key of Object.keys(charCache)) if (key.startsWith('jaka_')) delete charCache[key];
-    delete portCache.jaka;
-    if (typeof Sprites !== 'undefined' && Sprites.perbaruiJaka) Sprites.perbaruiJaka(k);
+    kustomAktif = { ...KUSTOM_AWAL, ...(k || {}) };
+    GAYA_CHAR.jaka = gayaDariKustom(kustomAktif);
+    hapusCacheChar('jaka');
+    if (typeof Sprites !== 'undefined' && Sprites.perbaruiJaka) Sprites.perbaruiJaka(kustomAktif);
   }
-  const gambarKustom = (k, dir = 'down', frame = 0) => gambarGayaHD(gayaDariKustom(k), dir, frame);
+  const gambarKustom = (k, dir = 'down', frame = 0) => gambarHeroPng(k, dir, frame) || gambarGayaHD(gayaDariKustom(k), dir, frame);
 
   function daftarNpc(petaNpc) { Object.assign(GAYA_CHAR, petaNpc); }
   function daftarObj(nama, canvasObj, ukuran) {
