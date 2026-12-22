@@ -5,7 +5,7 @@ const Simpanan = (() => {
   const NAMA_AWAL = 'Jaka', PANJANG_NAMA = 12;
   const bersihNama = t => String(t || '').replace(/[^\p{L}\p{M}\p{N} .'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, PANJANG_NAMA).trim() || NAMA_AWAL;
 
-  const SETELAN_AWAL = { volMusik: 0.55, volSfx: 0.85, dialogCepat: 'normal', minimap: true, sentuh: 'auto', tampilan: '3d' };
+  const SETELAN_AWAL = { volMusik: 0.55, volSfx: 0.85, volSuara: 0.9, suaraDialog: true, dialogCepat: 'normal', minimap: true, sentuh: 'auto', tampilan: '3d' };
   function setelan() {
     try {
       const s = JSON.parse(localStorage.getItem(KUNCI_SETELAN));
@@ -120,6 +120,7 @@ function buatMenu(api) {
     };
     tambahSlider('Volume Musik Gamelan', 'volMusik', st.volMusik);
     tambahSlider('Volume Efek Suara', 'volSfx', st.volSfx);
+    tambahSlider('Volume Suara Dialog NPC', 'volSuara', st.volSuara ?? 0.9);
 
     const dialogLabel = { normal: 'Normal', cepat: 'Cepat', instan: 'Instan' };
     const sentuhLabel = { auto: 'Otomatis (HP/Tablet)', nyala: 'Tampil', mati: 'Sembunyi' };
@@ -130,6 +131,7 @@ function buatMenu(api) {
       judul: 'Pengaturan', kembali, ekstra: wrap,
       isi: [
         { nama: `Tampilan: ${st.tampilan === '2d' ? '2D Pixel Klasik' : '2.5D Diorama (Semi-3D)'}`, ket: 'Beralih antara dunia 2.5D Tilt-Shift 3D dan 2D pixel klasik.', lakukan() { api.ubahSetelan('tampilan', st.tampilan === '2d' ? '3d' : '2d'); pengaturan(kembali); } },
+        { nama: `Suara Dialog NPC: ${st.suaraDialog !== false ? 'Aktif (Bahasa Indonesia)' : 'Efek Ketik Klasik'}`, ket: 'Suara karakter Bahasa Indonesia sesuai persona tiap NPC & bos.', lakukan() { api.ubahSetelan('suaraDialog', st.suaraDialog === false); pengaturan(kembali); } },
         { nama: `Suara Keseluruhan: ${api.bisu() ? 'Mati' : 'Nyala'}`, lakukan() { api.suara(); pengaturan(kembali); } },
         { nama: `Kecepatan Teks Dialog: ${dialogLabel[st.dialogCepat] || 'Normal'}`, lakukan() { const n = urutDialog[(urutDialog.indexOf(st.dialogCepat) + 1) % urutDialog.length]; api.ubahSetelan('dialogCepat', n); pengaturan(kembali); } },
         { nama: `Peta Mini di Layar: ${st.minimap ? 'Tampil' : 'Sembunyi'}`, lakukan() { api.ubahSetelan('minimap', !st.minimap); pengaturan(kembali); } },

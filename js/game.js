@@ -189,7 +189,7 @@
     held.delete(e.code);
     if (e.code === 'Space' || e.code === 'KeyJ') lepasTahanSerang();
   });
-  function gantiSuara() { bisu = !bisu; terapkanVolume(); refreshHud(); }
+  function gantiSuara() { bisu = !bisu; terapkanVolume(); if (bisu && typeof SuaraNPC !== 'undefined') SuaraNPC.henti(); refreshHud(); }
   addEventListener('blur', () => { held.clear(); tahanSerang = false; player.tahan = 0; player.siapPamor = false; });
 
   // Klik pintar: klik dekat NPC/benda → bicara/interaksi; klik slot Q → ganti item; klik lain → tebas; klik kanan → guling.
@@ -254,7 +254,7 @@
     muatUlang(d) { if (!Simpanan.tulis(0, d)) return false; muatUlangHalaman(true); return true; },
     keJudul() { simpan(); muatUlangHalaman(false); },
   });
-  function bukaJeda() { simpan(); mode = 'jeda'; player.moving = false; tahanSerang = false; held.clear(); document.body.classList.add('jeda'); kontrol.segarkanTampil(); menu.jeda(); }
+  function bukaJeda() { simpan(); if (typeof SuaraNPC !== 'undefined') SuaraNPC.henti(); mode = 'jeda'; player.moving = false; tahanSerang = false; held.clear(); document.body.classList.add('jeda'); kontrol.segarkanTampil(); menu.jeda(); }
   function tutupJeda() { menu.tutup(); document.body.classList.remove('jeda'); held.clear(); mode = 'main'; refreshHud(); kontrol.segarkanTampil(); }
 
   function mulaiMain(d) {
@@ -387,12 +387,30 @@
     return best;
   }
 
+  function idSuaraNpc(t, pemainBicara) {
+    if (pemainBicara) return (S.kustom && S.kustom.gender === 'perempuan') ? 'pemain_perempuan' : 'pemain_laki';
+    if (t.id) {
+      if (t.id === 'kusir' || t.id === 'kusir2' || t.id === 'kusir3' || t.id === 'kusir4') return 'kusir';
+      if (map.id === 'kotaraja' && t.id === 'petani') return 'pedagang_ikan';
+      if (map.id === 'kotaraja' && t.id === 'prajurit') return 'prajurit_istana';
+      if (t.name === 'Roro Jonggrang') return (map.id === 'pelataran' && S.quest < 26) ? 'jonggrang_batu' : 'jonggrang';
+      return t.id;
+    }
+    return {
+      'Buto Ijo': 'buto', 'Nakhoda Batu': 'nakhoda', 'Penjaga Kawah': 'penjaga', 'Ki Durgasana': 'durgasana',
+      Nelayan: 'nelayan', Arca: 'warga_arca',
+    }[t.name] || null;
+  }
+
   function aturBarisDialog() {
     if (!talk) return;
+    if (typeof SuaraNPC !== 'undefined') SuaraNPC.henti();
     const raw = talk.lines[talk.i];
+    const rawAsli = talk.rawLines[talk.i] || raw;
     const pref = `${S.nama}: `;
-    const pemainBicara = raw.startsWith(pref);
-    talk.teksKini = pemainBicara ? raw.slice(pref.length).replace(/^"|"$/g, '') : raw;
+    const pemainBicara = raw.startsWith(pref) || rawAsli.startsWith('Jaka: ');
+    talk.teksKini = raw.startsWith(pref) ? raw.slice(pref.length).replace(/^"|"$/g, '') : raw;
+    const rawSpoken = rawAsli.startsWith('Jaka: ') ? rawAsli.slice(6).replace(/^"|"$/g, '') : rawAsli;
     talk.pembicara = pemainBicara ? S.nama : talk.t.name;
     $('nama').textContent = talk.pembicara;
     const p = $('potret'), pg = p.getContext('2d'), pHd = $('potretHd');
@@ -413,6 +431,12 @@
     }
     talk.shown = setelan.dialogCepat === 'instan' ? talk.teksKini.length : 0;
     talk.ketikSuara = 0;
+    talk.adaSuara = false;
+    if (!bisu && setelan.suaraDialog !== false && typeof SuaraNPC !== 'undefined') {
+      const vid = idSuaraNpc(talk.t, pemainBicara);
+      const vol = setelan.volSuara ?? 0.9;
+      if (vid && vol > 0.001) talk.adaSuara = SuaraNPC.putar(vid, rawSpoken, vol);
+    }
     $('teks').textContent = talk.teksKini.slice(0, talk.shown);
   }
 
@@ -426,18 +450,19 @@
       if (t.id === 'jonggrang' || t.id === 'jonggrangBatu') catatPustaka('jonggrang');
     }
     const isi = t.bicara(S);
-    talk = { t, lines: isi.lines.map(teks), after: isi.after, senyap: isi.senyap, i: 0, shown: 0, teksKini: '', pembicara: t.name, ketikSuara: 0 };
+    talk = { t, rawLines: isi.lines.slice(), lines: isi.lines.map(teks), after: isi.after, senyap: isi.senyap, i: 0, shown: 0, teksKini: '', pembicara: t.name, ketikSuara: 0, adaSuara: false };
     $('dialog').hidden = false;
     aturBarisDialog();
   }
 
   function nextLine() {
     if (talk.shown < talk.teksKini.length) { talk.shown = talk.teksKini.length; return; }
+    if (typeof SuaraNPC !== 'undefined') SuaraNPC.henti();
     talk.i++;
     if (talk.i < talk.lines.length) { aturBarisDialog(); return; }
     const { t, after, senyap } = talk;
     if (t.id) t.dir = t.home;
-    talk = null; mode = 'main'; $('dialog').hidden = true; $('potret').classList.remove('bicara');
+    talk = null; mode = 'main'; $('dialog').hidden = true; $('potret').classList.remove('bicara'); if ($('potretHd')) $('potretHd').classList.remove('bicara');
     kontrol.segarkanTampil();
     if (after) { after(api); if (!senyap) BUNYI[/Sumur|Pancuran|Gentong/.test(t.name) ? 'sehat' : 'penting'](); refreshHud(); simpan(); }
     if (!arena) {
@@ -1034,9 +1059,10 @@
       const s = talk.teksKini.slice(0, kiniShown);
       if ($('teks').textContent !== s) $('teks').textContent = s;
       const selesai = talk.shown >= talk.teksKini.length;
-      $('potret').classList.toggle('bicara', !selesai);
-      if ($('potretHd')) $('potretHd').classList.toggle('bicara', !selesai);
-      if (!selesai && kiniShown > lamaShown && (talk.ketikSuara += kiniShown - lamaShown) >= 3) {
+      const bicaraAktif = !selesai || (talk.adaSuara && typeof SuaraNPC !== 'undefined' && SuaraNPC.sedangBicara());
+      $('potret').classList.toggle('bicara', bicaraAktif);
+      if ($('potretHd')) $('potretHd').classList.toggle('bicara', bicaraAktif);
+      if (!selesai && !talk.adaSuara && kiniShown > lamaShown && (talk.ketikSuara += kiniShown - lamaShown) >= 3) {
         talk.ketikSuara = 0;
         if (talk.teksKini[kiniShown - 1] !== ' ') suaraBicara(talk.pembicara);
       }
