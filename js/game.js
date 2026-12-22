@@ -11,6 +11,7 @@
     banaspati: { hp: 5, r: 10, koin: 4 },
     tuyul: { koin: 1, hp: 2, speed: 58, lari: 84, lihat: 95, r: 7 },
     leak: { koin: 4, hp: 4, speed: 44, lihat: 135, r: 10, wilayah: 120, jeda: 2.4, api: 92 },
+    silumanIkan: { hp: 5, r: 9, koin: 4 },
   };
 
   const screen = document.getElementById('layar'), g = screen.getContext('2d');
@@ -20,7 +21,7 @@
   const diorama = (screen3d && typeof Diorama3D !== 'undefined') ? Diorama3D.buat(screen3d) : null;
   if (typeof SpritesHD !== 'undefined' && diorama) SpritesHD.onLoad(() => diorama.segarkanAset());
   let G = g; // kanvas aktif untuk helper shadow()/flame() agar bos bisa digambar ke kanvas 3D juga
-  const MAPS = { desa: Desa, hutan: Hutan, candi: Candi, karang: Karang, bakau: Bakau, kapal: Kapal, argasari: Argasari, lereng: Lereng, kawah: Kawah, kotaraja: Kotaraja, pelataran: Pelataran, istana: Istana };
+  const MAPS = { desa: Desa, hutan: Hutan, candi: Candi, karang: Karang, bakau: Bakau, kapal: Kapal, argasari: Argasari, lereng: Lereng, kawah: Kawah, kotaraja: Kotaraja, pelataran: Pelataran, istana: Istana, toba: Toba, hulu: Hulu, dasar: Dasar };
   for (const m of Object.values(MAPS)) m.gambar = m.drawGround();
 
   // Kemajuan cerita. quest: 0..27 (lihat masing-masing peta).
@@ -33,6 +34,8 @@
     torak: false, kain: false, edelweis: 0, jamuAkar: false, terompah: false, cermin: false, tuasKiri: false, tuasKanan: false, batu3: false, tamat3: false,
     // Bab 4
     jonggrang: false, gerbang: false, ubin: false, cerminJiwa: false, bayang: false, kunciIstana: false, wayang: 0, gunungan: false, rompi: false, pamor: false, tamat4: false,
+    // Bab 5
+    bab5: false, sisik: 0, benang: 0, ulosBerkah: false, airPintu: [false, false, false], pintuDanau: false, cahayaJanji: false, tamat5: false,
   };
   const TUJUAN = [
     'Bicaralah dengan Empu Wira', 'Temui Mbok Randa di timur laut alun-alun', 'Kembalilah kepada Empu Wira',
@@ -43,7 +46,10 @@
     'Temui Ki Arga di alun-alun Argasari', 'Temui Dayang Sumbi di rumah selatan', 'Cari torak di lereng barat gunung', 'Bawa torak kepada Dayang Sumbi',
     'Masuklah ke kawah di puncak gunung', 'Sampaikan kabar kepada Dayang Sumbi', 'Naiklah pedati ke Kotaraja',
     'Temui Patih Wirabumi di depan istana', 'Bebaskan tiga warga di Pelataran Seribu Candi, timur kota', 'Kembalilah kepada Roro Jonggrang', 'Masuklah ke istana di utara kota',
-    'Pulanglah ke Wanagiri dan temui Empu Wira', 'Tamat. Jelajahi negeri ini atau coba Tantangan Bos!',
+    'Pulanglah ke Wanagiri dan temui Empu Wira', 'Temui Empu Wira di Desa Wanagiri',
+    'Temui Samosir di tepi selatan Desa Tepi Danau', 'Temui Pak Toba dan cari 3 Sisik Emas di Hulu Pinus',
+    'Tunjukkan tiga Sisik Emas kepada Samosir', 'Masuklah ke Gua Dasar Danau di utara Hulu Pinus',
+    'Sampaikan pesan Naga Danau kepada Pak Toba', 'Bab ini selesai. Jelajahi negeri atau coba Tantangan Bos!',
   ];
 
   let setelan = Simpanan.setelan();
@@ -99,8 +105,8 @@
     penting: () => [392, 523, 659, 784].forEach((f, i) => nada(f, f, 0.3, 'triangle', 0.1, i * 0.12)),
   };
   function suaraBicara(nama) {
-    const berat = /Buto|Nakhoda|Penjaga|Empu|Patih|Raja|Arga|Dalang|Nara|Durgasana/.test(nama);
-    const tinggi = /Mbok|Rubayah|Dayang|Jonggrang|Lilis|Nyai|Sari|Inah|Laras|Buyung/.test(nama);
+    const berat = /Buto|Nakhoda|Penjaga|Empu|Patih|Raja|Arga|Dalang|Nara|Durgasana|Toba|Sitorus|Poltak|Naga/.test(nama);
+    const tinggi = /Mbok|Rubayah|Dayang|Jonggrang|Lilis|Nyai|Sari|Inah|Laras|Buyung|Ompung|Tiur|Samosir/.test(nama);
     const f = berat ? 190 + Math.random() * 45 : tinggi ? 470 + Math.random() * 80 : 320 + Math.random() * 60;
     nada(f, f * 0.92, 0.045, berat ? 'triangle' : 'sine', 0.025);
   }
@@ -319,14 +325,15 @@
     if (t && !(t.aksi && t.aksi(S, api)) && t.bicara) openDialog(t);
   }
 
+  const tujuanKini = () => (S.quest === 27 && S.bab5) ? 'Naiklah perahu lewat Pak Kusir menuju Danau Toba' : (TUJUAN[S.quest] || TUJUAN[TUJUAN.length - 1]);
   let hudLama = '';
   function refreshHud() {
     const petunjuk = `WASD: jalan · E: bicara${S.golok ? ' · Spasi (tahan): tebas/pamor' : ''} · Shift: guling${S.bekal ? ' · 1-3: bekal' : ''} · I: tas · Q/C: makan · P: peta & jurnal · Esc: menu`;
-    const kunci = petunjuk + S.quest + (arena ? 'A' : '');
+    const kunci = petunjuk + S.quest + (S.bab5 ? 'B5' : '') + (arena ? 'A' : '');
     if (kunci === hudLama) return;
     hudLama = kunci;
     $('petunjuk').textContent = petunjuk;
-    $('tujuan').textContent = TUJUAN[S.quest] || TUJUAN[TUJUAN.length - 1];
+    $('tujuan').textContent = tujuanKini();
     $('tujuan').hidden = !!arena;
   }
 
@@ -364,7 +371,8 @@
     ['Akhir Bab 1', 'Keesokan paginya, Jaka dan Empu Wira meletakkan batu pamor kembali di altar candi. Hutan Wanagiri menghijau lagi, dan Buto Ijo menjaganya sebagai sahabat desa.', 'Namun di altar itu ada tiga lekuk. Dua di antaranya masih kosong.'],
     ['Akhir Bab 2', 'Malam itu, lentera Mak Rubayah menyala untuk terakhir kalinya. Dari kejauhan, kapal batu perlahan tenggelam dengan tenang.', 'Jaka menggenggam Batu Pamor Samudra. Di ufuk utara, puncak Argasari berpijar merah. Ki Durgasana sudah tiba lebih dulu.'],
     ['Akhir Bab 3', 'Pagi itu matahari terbit tepat di atas perahu batu. Untuk pertama kalinya, Sangkuriang menyambut fajar bersama ibunya.', 'Namun merpati dari Wanagiri membawa kabar buruk. Altar candi dirampok, dan batu pertama kini di tangan Ki Durgasana.', 'Jaka masih membawa dua batu. Di Kotaraja, dukun itu sudah menunggunya.'],
-    ['Tamat', 'Ketiga batu pamor bersinar kembali di altar candi, dijaga manusia dan Buto Ijo bersama-sama.', 'Di pesisir, sebuah lentera menyala. Di puncak gunung, seorang ibu dan anaknya menunggu fajar. Di pelataran, seorang putri belajar tertawa lagi.', 'Dan di bengkel kecil di Wanagiri, suara palu terdengar sampai sore. Terima kasih sudah menemani Jaka.'],
+    ['Akhir Bagian Satu', 'Ketiga batu pamor bersinar kembali di altar candi, dijaga manusia dan Buto Ijo bersama-sama.', 'Di pesisir, sebuah lentera menyala. Di puncak gunung, seorang ibu dan anaknya menunggu fajar. Di pelataran, seorang putri belajar tertawa lagi.', 'Dan di bengkel kecil di Wanagiri, suara palu terdengar sampai sore. Namun kabar baru menanti dari Empu Wira.'],
+    ['Akhir Bab 5', 'Ombak Danau Toba kembali tenang. Di tepi danau, Pak Toba dan Samosir berdiri bersebelahan sambil menatap air yang jernih.', 'Jaka menggenggam Cahaya Janji — cahaya pertama dari empat penjuru Nusantara untuk menguatkan segel Batara Kala.', 'Di kejauhan, awan dingin mulai turun di ufuk barat daya. Perjalanan di luar Jawa baru saja dimulai.'],
   ];
   function akhirBab(i) {
     simpan(); mode = 'tamat'; fade = 0; $('tempat').classList.remove('tampil'); kontrol.segarkanTampil();
@@ -397,7 +405,7 @@
       return t.id;
     }
     return {
-      'Buto Ijo': 'buto', 'Nakhoda Batu': 'nakhoda', 'Penjaga Kawah': 'penjaga', 'Ki Durgasana': 'durgasana',
+      'Buto Ijo': 'buto', 'Nakhoda Batu': 'nakhoda', 'Penjaga Kawah': 'penjaga', 'Ki Durgasana': 'durgasana', 'Naga Danau': 'naga',
       Nelayan: 'nelayan', Arca: 'warga_arca',
     }[t.name] || null;
   }
@@ -470,6 +478,7 @@
       if (S.quest === 14 && !S.tamat2) { S.tamat2 = true; akhirBab(1); }
       if (S.quest === 21 && !S.tamat3) { S.tamat3 = true; akhirBab(2); }
       if (S.quest === 27 && !S.tamat4) { S.tamat4 = true; akhirBab(3); }
+      if (S.quest === 33 && !S.tamat5) { S.tamat5 = true; akhirBab(4); }
     }
   }
 
@@ -502,7 +511,7 @@
   }
 
   function mulaiArena(bosId, rush) {
-    const urut = rush ? Jurnal.BOS_ARENA.map(b => b.id) : [bosId];
+    const urut = rush ? Jurnal.BOS_ARENA.slice(0, 4).map(b => b.id) : [bosId];
     arena = {
       rush, urut, idx: 0, waktu: 0, luka: false,
       asal: { mapId: map.id, x: player.x, y: player.y, dir: player.dir, nyawa: S.nyawa, bonus: S.bonus },
@@ -550,10 +559,10 @@
     teks, S, player, pesan, pop, simpan, pindah, puff,
     bunyi: n => BUNYI[n](), guncang: t => { shake = Math.max(shake, t); }, lukai: (x, y) => lukaiJaka(x, y),
     hamparan: () => hamparan, kosongkan() { hamparan = []; fires = []; },
-    tembak(x, y, a, v) { fires.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 3 }); BUNYI.api(); },
+    tembak(x, y, a, v, jenis) { fires.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 3, air: jenis === 'air', batu: jenis === 'batu' }); BUNYI[jenis === 'air' ? 'lempar' : 'api'](); },
     shadow: (x, y, w) => shadow(x, y, w), flame: (x, y, i) => flame(x, y, i),
     menang() { menangT = 1.4; enemies = []; fires = []; player.kebal = 3; },
-    nada, bos: () => bos, main: () => mode === 'main', map: () => map, enemies: () => enemies, tujuan: () => TUJUAN[S.quest] || TUJUAN[TUJUAN.length - 1],
+    nada, bos: () => bos, main: () => mode === 'main', map: () => map, enemies: () => enemies, tujuan: tujuanKini,
     geser: (dx, dy) => slide(player, dx, dy), geserBenda: (o, dx, dy) => slide(o, dx, dy),
     panggil(d) { enemies.push(buatMusuh(d)); catatPustaka(d.type); puff(d.x, d.y - 8, '#a9b3bb', 12); },
     aturMode(m) { mode = m; player.moving = false; tahanSerang = false; held.clear(); kontrol.segarkanTampil(); },
@@ -562,6 +571,14 @@
       if (h.jenis === 'mutiara') { S.mutiara++; pesan(`Jaka menemukan mutiara! (${S.mutiara} dari 3)`); pop(h.x, h.y - 16, 'MUTIARA!', '#a8f4ff'); }
       else if (h.jenis === 'wayang') { S.wayang++; pesan(`Jaka menemukan wayang kulit! (${S.wayang} dari 3)`); pop(h.x, h.y - 16, 'WAYANG!', '#ffd766'); }
       else if (h.jenis === 'edelweis') { S.edelweis++; pesan(`Jaka memetik edelweis! (${S.edelweis} dari 3)`); pop(h.x, h.y - 16, 'EDELWEIS!', '#fffaf0'); }
+      else if (h.jenis === 'sisik') {
+        S.sisik++;
+        if (S.sisik >= 3 && S.quest === 29) S.quest = 30;
+        pesan(S.sisik >= 3 ? 'Ketiga Sisik Emas terkumpul! Tunjukkan kepada Samosir!' : `Jaka menemukan Sisik Emas! (${S.sisik} dari 3)`);
+        pop(h.x, h.y - 16, 'SISIK EMAS!', '#ffd766');
+        refreshHud();
+      }
+      else if (h.jenis === 'benang') { S.benang++; pesan(`Jaka menemukan Benang Ulos! (${S.benang} dari 3)`); pop(h.x, h.y - 16, 'BENANG ULOS!', '#ff8a8a'); }
       else if (h.jenis === 'peti' && h.koin) { S.koin += h.koin; pesan(`Peti berisi ${h.koin} koin!`); pop(h.x, h.y - 16, `+${h.koin} koin`, '#ffd766'); }
       else {
         const id = h.barang || 'pisang', n = h.n || 1, sisa = tas.tambah(id, n);
@@ -591,7 +608,7 @@
   }
 
   const bosAktif = () => !!bos && map.bos.modul.aktif(bos);
-  const bosIdPeta = { candi: 'buto', kapal: 'nakhoda', kawah: 'penjaga', istana: 'durgasana' };
+  const bosIdPeta = { candi: 'buto', kapal: 'nakhoda', kawah: 'penjaga', istana: 'durgasana', dasar: 'naga' };
   function updateBos(dt) {
     const B = map.bos;
     if (bos.state === 'diam' && player.y < 292) {
@@ -699,7 +716,7 @@
   function kalahkanMusuh(e) {
     const M = MUSUH[e.type];
     catatPustaka(e.type, true);
-    BUNYI.mati(); puff(e.x, e.y - 8, { leak: '#ff9a3c', tuyul: '#cdd9bd', kepiting: '#ef7f4f', awak: '#a9b3bb', lutung: '#6d6675', banaspati: '#ff9a3c', arca: '#a59c8c' }[e.type], 14);
+    BUNYI.mati(); puff(e.x, e.y - 8, { leak: '#ff9a3c', tuyul: '#cdd9bd', kepiting: '#ef7f4f', awak: '#a9b3bb', lutung: '#6d6675', banaspati: '#ff9a3c', arca: '#a59c8c', silumanIkan: '#7fd8e8' }[e.type], 14);
     for (let i = 0; i < e.bawa; i++) jatuhkan('koin', e.x, e.y);
     for (let i = 0; i < M.koin + (Math.random() < 0.5); i++) jatuhkan('koin', e.x, e.y);
     if (Math.random() < (e.type === 'leak' ? 0.8 : 0.35)) jatuhkan('melati', e.x, e.y);
@@ -729,7 +746,7 @@
     if (!enemies.length && map.saatBersih) map.saatBersih(api);
     if (bosAktif() && bos.z < 14 && !player.kena.has(bos) && kenaTebas(bos.x, bos.y - 16, 15)) { player.kena.add(bos); map.bos.modul.tebas(bos, dmg, api); }
     if (map === Hutan && !S.candiAman && Hutan.enemies.every(d => !d.sekali || sudahKalah.has(d))) { S.candiAman = true; BUNYI.penting(); }
-    fires = fires.filter(f => { if (!kenaTebas(f.x, f.y, 4)) return true; puff(f.x, f.y, f.batu ? '#a3a8aa' : '#ffb03b', 6); BUNYI.tang(); return false; });
+    fires = fires.filter(f => { if (!kenaTebas(f.x, f.y, 4)) return true; puff(f.x, f.y, f.air ? '#8fe3e8' : f.batu ? '#a3a8aa' : '#ffb03b', 6); BUNYI.tang(); return false; });
   }
 
   function updatePesisir(e, dt, dx, dy, d) {
@@ -831,6 +848,23 @@
     if (e.type === 'kepiting' || e.type === 'awak') { updatePesisir(e, dt, dx, dy, d); return; }
     if (e.type === 'arca') { updateArca(e, dt, dx, dy, d); return; }
     if (e.type === 'lutung' || e.type === 'banaspati') { updateGunung(e, dt, dx, dy, d); return; }
+    if (e.type === 'silumanIkan') {
+      if (e.state === 'santai') {
+        if (e.t <= 0) { e.t = 0.8 + Math.random() * 1.1; e.a = Math.hypot(e.x - e.def.x, e.y - e.def.y) > 42 ? Math.atan2(e.def.y - e.y, e.def.x - e.x) : Math.random() * 6.28; e.jalan = Math.random() < 0.65; }
+        if (d < 125) { vx = dx / d * 34; vy = dy / d * 34; if (d < 86 && e.t <= 0) { e.state = 'siap'; e.t = 0.45; vx = vy = 0; } }
+        else if (e.jalan) { vx = Math.cos(e.a) * 24; vy = Math.sin(e.a) * 24; }
+      } else if (e.state === 'siap') {
+        if (e.t <= 0) { e.state = 'terjang'; e.t = 0.5; e.arah = Math.atan2(dy, dx); BUNYI.lempar(); puff(e.x, e.y - 6, '#7fd8e8', 5); }
+      } else if (e.state === 'terjang') {
+        vx = Math.cos(e.arah) * 155; vy = Math.sin(e.arah) * 155;
+        if (e.t <= 0) { e.state = 'lelah'; e.t = 0.78; }
+      } else if (e.t <= 0) { e.state = 'santai'; e.t = 0.4; }
+      if (d < 13) lukaiJaka(e.x, e.y);
+      e.gerak = vx || vy;
+      if (dx) e.left = dx < 0;
+      if (e.gerak) { slide(e, vx * dt, vy * dt); e.langkah += dt * 9; }
+      return;
+    }
 
     if (e.type === 'tuyul') {
       if (e.state === 'santai') {
@@ -1083,12 +1117,12 @@
   function tandaNpc(n) {
     const id = n.id;
     if (id === 'empu') {
-      if ([0, 2, 7, 8, 26].includes(S.quest)) return '!';
+      if ([0, 2, 7, 8, 26].includes(S.quest) || (S.quest === 27 && !S.bab5)) return '!';
       if (S.golok === 1 && S.koin >= 20) return '?';
     }
     if (id === 'mbok' && [1, 5].includes(S.quest)) return '!';
     if (id === 'prajurit' && S.quest === 3) return '!';
-    if (id === 'kusir' && S.quest === 9) return '!';
+    if (id === 'kusir' && (S.quest === 9 || (S.quest === 27 && S.bab5))) return '!';
     if (id === 'kusir2' && S.quest === 14) return '!';
     if (id === 'kusir3' && S.quest === 21) return '!';
     if (id === 'nara' && S.quest === 10) return '!';
@@ -1097,10 +1131,13 @@
     if (id === 'dayang' && [16, 18, 20].includes(S.quest)) return '!';
     if (id === 'patih' && S.quest === 22) return '!';
     if ((id === 'jonggrangBatu' || id === 'jonggrang') && (S.quest === 23 && !S.jonggrang || S.quest === 24)) return '!';
+    if (id === 'samosir' && [28, 30].includes(S.quest)) return '!';
+    if (id === 'toba' && [29, 32].includes(S.quest)) return '!';
     if (id === 'petani' && S.kantong === 1) return '?';
     if (id === 'buyung' && !S.asah && S.mutiara >= 3) return '?';
     if (id === 'lilis' && !S.jamuAkar && S.edelweis >= 3) return '?';
     if (id === 'dalang' && !S.gunungan && S.wayang >= 3) return '?';
+    if (id === 'tiur' && !S.ulosBerkah && S.benang >= 3) return '?';
     return null;
   }
 
@@ -1307,7 +1344,7 @@
   }
 
   function render3D() {
-    for (const h of map.harta) h.o.img = Peta.hartaSiap(S, h) ? { peti: Sprites.petiTutup, pisang: Sprites.pisangBuah, mutiara: Sprites.kerangTutup, edelweis: Sprites.edelweisAda, wayang: Sprites.wayangAda }[h.jenis] : { peti: Sprites.petiBuka, pisang: Sprites.pisangKosong, mutiara: Sprites.kerangBuka, edelweis: Sprites.edelweisPetik, wayang: Sprites.wayangAmbil }[h.jenis];
+    for (const h of map.harta) h.o.img = Peta.hartaSiap(S, h) ? { peti: Sprites.petiTutup, pisang: Sprites.pisangBuah, mutiara: Sprites.kerangTutup, edelweis: Sprites.edelweisAda, wayang: Sprites.wayangAda, sisik: Sprites.sisikAda, benang: Sprites.benangAda }[h.jenis] : { peti: Sprites.petiBuka, pisang: Sprites.pisangKosong, mutiara: Sprites.kerangBuka, edelweis: Sprites.edelweisPetik, wayang: Sprites.wayangAmbil, sisik: Sprites.sisikAmbil, benang: Sprites.benangAmbil }[h.jenis];
 
     diorama.render({
       map, S, player, bos, bosAktif: bosAktif(), enemies, items, fires, puffs, smoke, melayang, hamparan, jejakKaki, bayangGuling, mode, time, shake, adegan, umurAdegan,
@@ -1435,7 +1472,7 @@
     if (bos && map.bos.modul.drawLantai) map.bos.modul.drawLantai(g, bos, time);
     for (const h of hamparan) drawHamparan(h);
 
-    for (const h of map.harta) h.o.img = Peta.hartaSiap(S, h) ? { peti: Sprites.petiTutup, pisang: Sprites.pisangBuah, mutiara: Sprites.kerangTutup, edelweis: Sprites.edelweisAda, wayang: Sprites.wayangAda }[h.jenis] : { peti: Sprites.petiBuka, pisang: Sprites.pisangKosong, mutiara: Sprites.kerangBuka, edelweis: Sprites.edelweisPetik, wayang: Sprites.wayangAmbil }[h.jenis];
+    for (const h of map.harta) h.o.img = Peta.hartaSiap(S, h) ? { peti: Sprites.petiTutup, pisang: Sprites.pisangBuah, mutiara: Sprites.kerangTutup, edelweis: Sprites.edelweisAda, wayang: Sprites.wayangAda, sisik: Sprites.sisikAda, benang: Sprites.benangAda }[h.jenis] : { peti: Sprites.petiBuka, pisang: Sprites.pisangKosong, mutiara: Sprites.kerangBuka, edelweis: Sprites.edelweisPetik, wayang: Sprites.wayangAmbil, sisik: Sprites.sisikAmbil, benang: Sprites.benangAmbil }[h.jenis];
 
     const list = [];
     map.objects.forEach((o, i) => {
@@ -1513,6 +1550,7 @@
         drawHp(24);
         return;
       }
+      if (e.type === 'silumanIkan') { shadow(x, y, 8); sprite(Sprites.silumanIkan[Math.floor((e.langkah || time * 6)) % 2], x + (e.state === 'siap' ? Math.round(Math.sin(time * 60)) : 0), y + 1, e.left, putih || (e.state === 'siap' && Math.sin(time * 36) > 0.5)); drawHp(24); return; }
       if (e.type === 'tuyul') {
         shadow(x, y, 5);
         sprite(Sprites.tuyul[e.gerak ? Math.floor(time * (e.state === 'santai' ? 6 : 12)) % 4 : 0], x, y, e.left, putih);
@@ -1569,6 +1607,7 @@
     for (const f of fires) {
       const x = Math.round(f.x), y = Math.round(f.y), k = Math.floor(time * 14) % 2;
       if (f.batu) { g.fillStyle = '#2b1a17'; g.fillRect(x - 4, y - 3, 8, 6); g.fillRect(x - 3, y - 4, 6, 8); g.fillStyle = '#a3a8aa'; g.fillRect(x - 3, y - 3, 6, 6); g.fillStyle = '#73797f'; g.fillRect(x - 2, y + 1, 5, 2); continue; }
+      if (f.air) { g.fillStyle = '#1b5a70'; g.fillRect(x - 5 - k, y - 4, 10 + k * 2, 8); g.fillStyle = '#5bd2e6'; g.fillRect(x - 3, y - 3, 6, 6); g.fillStyle = '#e6ffff'; g.fillRect(x - 2, y - 2, 3, 2); continue; }
       for (let i = 3; i > 0; i--) { g.fillStyle = i > 1 ? '#a8361a' : '#e2581f'; g.fillRect(Math.round(f.x - f.vx * i * 0.045) - 3 + i, Math.round(f.y - f.vy * i * 0.045) - 3 + i, 7 - i * 2, 7 - i * 2); }
       g.fillStyle = '#e2581f'; g.fillRect(x - 4 - k, y - 3, 9 + k * 2, 7); g.fillRect(x - 3, y - 4 - k, 7, 9 + k * 2);
       g.fillStyle = '#ffb03b'; g.fillRect(x - 2, y - 2, 5, 5); g.fillStyle = '#fff0b0'; g.fillRect(x - 1, y - 1, 3, 3);
@@ -1614,7 +1653,7 @@
     update(dt); render();
     if ((miniT += dt) >= 0.12) { miniT = 0; segarkanMinimap(); }
     if (audio && !bisu && audio.state === 'running' && mode !== 'judul') {
-      if (setelan.volMusik > 0.001) Musik.update(audio, musik, mode === 'tamat' || (!arena && (S.quest === 8 || S.quest >= 26) && map === Desa) ? 'tamat' : bosAktif() ? (map === Istana ? 'durgasana' : 'bos') : map.id);
+      if (setelan.volMusik > 0.001) Musik.update(audio, musik, mode === 'tamat' || (!arena && (S.quest === 8 || S.quest === 26 || (S.quest === 27 && !S.bab5)) && map === Desa) ? 'tamat' : bosAktif() ? (map === Istana ? 'durgasana' : 'bos') : map.id);
       if (setelan.volSfx > 0.001 && mode === 'main' && !bosAktif()) Musik.ambience(audio, sfx, map.id, player, dt);
     }
     requestAnimationFrame(loop);

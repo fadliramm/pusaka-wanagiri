@@ -422,6 +422,7 @@ const DioramaMesh = (() => {
       kapal: { muka: '#555e68', atas: '#1d2630', lis: '#8a96a1', tinggi: 28 },
       kawah: { muka: '#544448', atas: '#2b1e22', lis: '#c95224', tinggi: 32 },
       istana: { muka: '#822832', atas: '#351f2c', lis: '#e3b34f', tinggi: 34 },
+      dasar:  { muka: '#354957', atas: '#152430', lis: '#6ed1db', tinggi: 30 },
     }[m.id] || { muka: '#50545f', atas: '#2a2a36', lis: '#8b8f98', tinggi: 30 };
 
     const jalan = (x, y) => x >= 0 && y >= 0 && x < W && y < H && m.solid[y][x] === 0;
@@ -440,7 +441,7 @@ const DioramaMesh = (() => {
   }
 
   // Bangun seluruh mesh statis peta + daftar objek dinamis (pintu, peti, arca dorong, dll)
-  const DINAMIS = new Set(['peti', 'pintuBatu', 'pintuKayu', 'pintuLava', 'suryaPintu', 'pintuIstana', 'palang', 'arcaDorong', 'lonceng', 'kabut', 'butoTamu', 'cermin', 'tuas', 'pohonPisang', 'mutiara', 'edelweis', 'wayang']);
+  const DINAMIS = new Set(['peti', 'pintuBatu', 'pintuKayu', 'pintuLava', 'suryaPintu', 'pintuIstana', 'pintuAir', 'palang', 'arcaDorong', 'lonceng', 'kabut', 'butoTamu', 'cermin', 'tuas', 'pohonPisang', 'mutiara', 'edelweis', 'wayang', 'sisik', 'benang']);
 
   function bangunPeta(m) {
     const statis = buatBuilder();

@@ -165,8 +165,8 @@ const Peta = (() => {
   const hartaSiap = (s, h) => h.jenis !== 'pisang' ? !s.peti[h.id] : !(s.waktu - s.petik[h.id] < 90);
   function harta(put, spots, daftar) {
     return daftar.map(d => {
-      const peti = d.jenis === 'peti', h = { ...d, o: put({ peti: 'peti', pisang: 'pohonPisang', mutiara: 'mutiara', edelweis: 'edelweis', wayang: 'wayang' }[d.jenis], d.x, d.y, peti ? [20, 10] : [10, 6]) };
-      spots.push({ name: { peti: 'Peti', pisang: 'Pohon Pisang', mutiara: 'Kerang Mutiara', edelweis: 'Bunga Edelweis', wayang: 'Wayang Kulit' }[d.jenis], x: d.x, y: d.y + 2, range: 22, lewati: s => !hartaSiap(s, h), aksi(s, api) { api.ambil(h); return true; } });
+      const peti = d.jenis === 'peti', h = { ...d, o: put({ peti: 'peti', pisang: 'pohonPisang', mutiara: 'mutiara', edelweis: 'edelweis', wayang: 'wayang', sisik: 'sisik', benang: 'benang' }[d.jenis], d.x, d.y, peti ? [20, 10] : [10, 6]) };
+      spots.push({ name: { peti: 'Peti', pisang: 'Pohon Pisang', mutiara: 'Kerang Mutiara', edelweis: 'Bunga Edelweis', wayang: 'Wayang Kulit', sisik: 'Sisik Emas', benang: 'Benang Ulos' }[d.jenis], x: d.x, y: d.y + 2, range: 22, lewati: s => !hartaSiap(s, h), aksi(s, api) { api.ambil(h); return true; } });
       return h;
     });
   }

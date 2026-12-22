@@ -25,7 +25,7 @@ const Simpanan = (() => {
   function tulis(n, d) { try { localStorage.setItem(kunci(n), JSON.stringify(d)); return true; } catch { return false; } }
 
   const nomor = () => Array.from({ length: JUMLAH }, (_, i) => i + 1);
-  const bab = q => q >= 27 ? 'Tamat' : `Bab ${q <= 8 ? 1 : q <= 14 ? 2 : q <= 21 ? 3 : 4}`;
+  const bab = q => q >= 33 ? 'Bab 5 Selesai' : q >= 28 ? 'Bab 5' : q >= 27 ? 'Bagian Satu Selesai' : `Bab ${q <= 8 ? 1 : q <= 14 ? 2 : q <= 21 ? 3 : 4}`;
   const lama = w => { const m = Math.floor((w || 0) / 60); return m >= 60 ? `${Math.floor(m / 60)} jam ${m % 60} menit` : `${m} menit`; };
   const kapan = t => t ? new Date(t).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
   const aman = d => !d || !d.S.quest || nomor().some(n => { const s = baca(n); return s && s.S.nama === d.S.nama && Math.abs((s.S.waktu || 0) - (d.S.waktu || 0)) < 30; });

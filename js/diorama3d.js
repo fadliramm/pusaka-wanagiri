@@ -15,6 +15,9 @@ const Diorama3D = (() => {
     kotaraja:  { sky: [0.72, 0.74, 0.82], amb: [0.56, 0.52, 0.52], sun: [1.08, 0.94, 0.76], sunDir: [0.48, 0.78, 0.38], fog: [0.82, 0.76, 0.70], fogD: 0.0010, rays: 0.22, night: 0.0 },
     pelataran: { sky: [0.18, 0.14, 0.32], amb: [0.30, 0.26, 0.42], sun: [0.54, 0.48, 0.76], sunDir: [-0.30, 0.85, 0.42], fog: [0.16, 0.12, 0.28], fogD: 0.0021, rays: 0.05, night: 0.55 },
     istana:    { sky: [0.18, 0.10, 0.24], amb: [0.32, 0.24, 0.34], sun: [0.55, 0.42, 0.58], sunDir: [0.20, 0.90, 0.38], fog: [0.16, 0.09, 0.22], fogD: 0.0020, rays: 0.0,  night: 0.58 },
+    toba:      { sky: [0.56, 0.74, 0.84], amb: [0.52, 0.54, 0.56], sun: [0.98, 0.90, 0.74], sunDir: [0.46, 0.74, 0.42], fog: [0.72, 0.80, 0.84], fogD: 0.0014, rays: 0.18, night: 0.05 },
+    hulu:      { sky: [0.38, 0.52, 0.62], amb: [0.40, 0.46, 0.50], sun: [0.76, 0.78, 0.72], sunDir: [0.32, 0.80, 0.44], fog: [0.36, 0.48, 0.54], fogD: 0.0019, rays: 0.12, night: 0.22 },
+    dasar:     { sky: [0.08, 0.18, 0.28], amb: [0.24, 0.34, 0.42], sun: [0.36, 0.54, 0.66], sunDir: [0.18, 0.90, 0.38], fog: [0.08, 0.16, 0.24], fogD: 0.0022, rays: 0.0,  night: 0.58 },
   };
 
   // ---------- MATEMATIKA MATRIKS 4x4 (COLUMN-MAJOR) ----------
@@ -496,9 +499,9 @@ const Diorama3D = (() => {
         }
       }
       // Proyektil api & Banaspati
-      for (const f of fires) if (!f.batu) addLight(f.x, 12, f.y, 68, 1.0, 0.52, 0.16, 1.15);
+      for (const f of fires) if (!f.batu) addLight(f.x, 12, f.y, 68, f.air ? 0.35 : 1.0, f.air ? 0.86 : 0.52, f.air ? 0.98 : 0.16, 1.15);
       for (const e of enemies) if (e.type === 'banaspati') addLight(e.x, 16, e.y, 85, 1.0, 0.45, 0.15, 1.25);
-      if (bosAktif) addLight(bos.x, 28, bos.y, 130, map.id === 'istana' ? 0.72 : 1.0, map.id === 'istana' ? 0.42 : 0.65, map.id === 'istana' ? 1.0 : 0.35, 0.95);
+      if (bosAktif) addLight(bos.x, 28, bos.y, 130, map.id === 'istana' ? 0.72 : map.id === 'dasar' ? 0.38 : 1.0, map.id === 'istana' ? 0.42 : map.id === 'dasar' ? 0.88 : 0.65, map.id === 'istana' ? 1.0 : map.id === 'dasar' ? 0.92 : 0.35, 0.95);
 
       lightCand.sort((a, b) => a.d - b.d);
       const numLights = Math.min(MAX_LIGHTS, lightCand.length);
@@ -578,8 +581,8 @@ const Diorama3D = (() => {
       };
       const hdAda = typeof SpritesHD !== 'undefined';
 
-      // Bangunan, pohon, dan properti HD di seluruh 12 peta
-      const POHON_GOYANG = new Set(['beringin', 'pohonA', 'pohonB', 'pohonC', 'pohonD', 'kelapa', 'pinus', 'bakau', 'pohonPisang', 'semak', 'semakHutan', 'teh']);
+      // Bangunan, pohon, dan properti HD di seluruh peta
+      const POHON_GOYANG = new Set(['beringin', 'pohonA', 'pohonB', 'pohonC', 'pohonD', 'kelapa', 'pinus', 'pinusToba', 'bakau', 'pohonPisang', 'semak', 'semakHutan', 'teh']);
       for (const o of [...mData.billboardStatis, ...dynM.billboard]) {
         if (Math.abs(o.x - tx) > 340 || Math.abs(o.base - tz) > 290) continue;
         const hd = hdAda ? SpritesHD.getObj(o.name) : null;
@@ -634,8 +637,8 @@ const Diorama3D = (() => {
         const hdE = hdAda ? SpritesHD.getEnemy(e.type, e.state, f, e.dir) : null;
         if (hdE) {
           const hOff = e.type === 'leak' ? 12 + Math.sin(time * 3 + e.a) * 3 : e.type === 'banaspati' ? 5 + Math.sin(time * 4 + e.a) * 2.5 : 0;
-          const sz = { tuyul: [20, 23], leak: [28, 28], kepiting: [28, 22], awak: [25, 31], lutung: [26, 28], banaspati: [28, 28], arca: [26, 32] }[e.type] || [24, 28];
-          const flip = ['tuyul', 'leak', 'lutung', 'banaspati'].includes(e.type) ? !!e.left : false;
+          const sz = { tuyul: [20, 23], leak: [28, 28], kepiting: [28, 22], awak: [25, 31], lutung: [26, 28], banaspati: [28, 28], arca: [26, 32], silumanIkan: [25, 29] }[e.type] || [24, 28];
+          const flip = ['tuyul', 'leak', 'lutung', 'banaspati', 'silumanIkan'].includes(e.type) ? !!e.left : false;
           const tint = putih ? [2.6, 2.6, 2.6] : (e.state === 'siap' && Math.sin(time * 38) > 0 ? [1.35, 1.25, 1.1] : [1, 1, 1]);
           pushBill(getTex(hdE, false), e.x, hOff, e.y, sz[0], sz[1], flip, 1, e.type === 'banaspati' || e.type === 'leak' || putih ? 0.85 : 0.14, tint);
         } else {
@@ -654,7 +657,7 @@ const Diorama3D = (() => {
 
       // Bos (efek jurus/gelombang/jangkar + sosok bos Stylized 2.5D HD di atasnya!)
       if (bos && drawBossCanvas) {
-        const bId = { candi: 'buto', kapal: 'nakhoda', kawah: 'penjaga', istana: 'durgasana' }[map.id];
+        const bId = { candi: 'buto', kapal: 'nakhoda', kawah: 'penjaga', istana: 'durgasana', dasar: 'naga' }[map.id];
         const hdB = hdAda && bId ? SpritesHD.getBoss(bId, bos.state, Math.floor((bos.jalan || time) * 4) % 2) : null;
         bossG.clearRect(0, 0, BOSS_W, BOSS_H);
         bossG.save();
@@ -666,7 +669,7 @@ const Diorama3D = (() => {
         pushBill(bossTex, bos.x, 0, bos.y - 0.1, BOSS_W, BOSS_H, false, 1, 0.45);
         if (hdB) {
           const tintB = bos.kedip > 0 ? [2.6, 2.6, 2.6] : [1, 1, 1];
-          const getar = ['ancang', 'semprot', 'raung', 'bidik', 'rapal'].includes(bos.state) ? Math.sin(time * 60) * 1.8 : 0;
+          const getar = ['ancang', 'semprot', 'raung', 'bidik', 'rapal', 'sembur', 'pusaran'].includes(bos.state) ? Math.sin(time * 60) * 1.8 : 0;
           pushBill(getTex(hdB, false), bos.x + getar, Math.max(0, bos.z || 0), bos.y + 0.1, 76, 76, false, 1, bos.kedip > 0 ? 1 : 0.25, tintB);
         }
       }
@@ -726,6 +729,7 @@ const Diorama3D = (() => {
       }
       for (const f of fires) {
         if (f.batu) addP(f.x, 12, f.y, 0.65, 0.68, 0.70, 1, 12);
+        else if (f.air) { addP(f.x, 12, f.y, 0.25, 0.82, 0.94, 0.95, 16); addP(f.x, 12.5, f.y, 0.88, 1.0, 1.0, 1, 8); }
         else { addP(f.x, 12, f.y, 1.0, 0.42, 0.12, 0.95, 16); addP(f.x, 12.5, f.y, 1.0, 0.92, 0.55, 1, 8); }
       }
       for (const p of puffs) {

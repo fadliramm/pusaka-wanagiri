@@ -1,6 +1,6 @@
 # Pusaka Wanagiri
 
-Game Action-RPG petualangan cerita rakyat Nusantara (4 Bab, 12 Peta, 4 Dungeon Teka-teki, 4 Bos Utama) dengan tampilan **2.5D Semi-3D Tilt-Shift Diorama** (dan opsi klasik **2D Pixel**), musik gamelan Web Audio, kustomisasi karakter, Peta & Jurnal Nusantara, serta dukungan penuh **desktop, tablet/HP Android (gamepad layar sentuh otomatis), dan stik Bluetooth**.
+Game Action-RPG petualangan cerita rakyat Nusantara (5 Bab, 15 Peta, 5 Dungeon Teka-teki, 5 Bos Utama) dengan tampilan **2.5D Semi-3D Tilt-Shift Diorama** (dan opsi klasik **2D Pixel**), musik gamelan Web Audio, sulih suara dialog Bahasa Indonesia, kustomisasi karakter, Peta & Jurnal Nusantara, serta dukungan penuh **desktop, tablet/HP Android (gamepad layar sentuh otomatis), dan stik Bluetooth**.
 
 ## Mainkan Langsung (Live)
 - **GitHub Pages:** https://fadliramm.github.io/pusaka-wanagiri/

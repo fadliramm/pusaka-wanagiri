@@ -20,6 +20,9 @@ const Musik = (() => {
     pelataran: { ketuk: 0.7, bonang: 0.3, suling: 0.25, kendang: 'x.......o.......', balungan: [3, 0, 0, 4, 0, 0, 3, 0, 1, 0, 0, 0, 7, 0, 1, 0, 3, 0, 0, 5, 0, 0, 4, 0, 3, 0, 1, 0, 7, 0, 0, 0] },
     istana: { ketuk: 0.6, bonang: 0.35, suling: 0, kendang: 'x...o...x.x.....', balungan: [6, 0, 4, 0, 5, 0, 0, 0, 4, 0, 2, 0, 1, 0, 0, 0, 2, 0, 4, 0, 5, 0, 6, 0, 5, 0, 4, 0, 2, 0, 1, 0] },
     durgasana: { ketuk: 0.23, bonang: 0.75, suling: 0, kendang: 'x.xxo.xxx.xoxoxo', balungan: [1, 2, 1, 7, 1, 2, 4, 0, 5, 4, 2, 4, 5, 6, 5, 0, 7, 6, 5, 6, 7, 1, 7, 0, 5, 4, 2, 1, 2, 4, 1, 0] },
+    toba: { ketuk: 0.48, bonang: 0.55, suling: 0.72, kendang: 'x..o..x.x...o..o', balungan: [5, 0, 6, 5, 3, 5, 6, 0, 7, 6, 5, 3, 2, 0, 3, 0, 5, 3, 2, 1, 2, 3, 5, 0, 6, 5, 3, 2, 1, 0, 0, 0] },
+    hulu: { ketuk: 0.60, bonang: 0.30, suling: 0.45, kendang: 'x.....o.x.....o.', balungan: [2, 0, 3, 0, 5, 0, 3, 0, 6, 0, 5, 0, 3, 0, 2, 0, 1, 0, 2, 0, 3, 0, 5, 0, 3, 0, 2, 0, 1, 0, 0, 0] },
+    dasar: { ketuk: 0.74, bonang: 0.22, suling: 0.15, kendang: 'x.......x...o...', balungan: [1, 0, 0, 3, 0, 0, 2, 0, 1, 0, 0, 7, 0, 0, 5, 0, 4, 0, 0, 5, 0, 0, 3, 0, 2, 0, 1, 0, 7, 0, 1, 0] },
     tamat: { ketuk: 0.46, bonang: 0.8, suling: 0.75, kendang: 'x...o.x.x..xo.oo', balungan: [1, 2, 3, 5, 6, 5, 3, 5, 6, 7, 6, 5, 3, 2, 3, 0, 5, 6, 7, 6, 5, 3, 5, 6, 5, 3, 2, 3, 2, 1, 1, 0] },
   };
 
@@ -94,10 +97,16 @@ const Musik = (() => {
   function ambience(ctx, out, mapId, player, dt) {
     ambT -= dt;
     if (ambT > 0) return;
-    if (mapId === 'karang') {
-      derau(ctx, out, 2.8, 420, 0.7, 0.04); ambT = 3.2 + Math.random() * 2.2;
-    } else if (mapId === 'lereng') {
-      derau(ctx, out, 2.2, 720, 2.4, 0.025); ambT = 2.6 + Math.random() * 2.5;
+    if (mapId === 'karang' || mapId === 'toba') {
+      derau(ctx, out, 2.8, mapId === 'toba' ? 360 : 420, 0.8, mapId === 'toba' ? 0.032 : 0.04); ambT = 3.2 + Math.random() * 2.2;
+    } else if (mapId === 'lereng' || mapId === 'hulu') {
+      derau(ctx, out, 2.2, mapId === 'hulu' ? 620 : 720, 2.2, 0.025); ambT = 2.6 + Math.random() * 2.5;
+    } else if (mapId === 'dasar') {
+      const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(960 + Math.random() * 280, t); o.frequency.exponentialRampToValueAtTime(520, t + 0.14);
+      g.gain.setValueAtTime(0.024, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+      o.connect(g).connect(out); o.start(t); o.stop(t + 0.18);
+      ambT = 2.0 + Math.random() * 2.6;
     } else if (mapId === 'kawah') {
       derau(ctx, out, 2.6, 120, 0.8, 0.05); ambT = 2.8 + Math.random() * 2;
     } else if (mapId === 'desa' && player && Math.hypot(player.x - 184, player.y - 250) < 165) {

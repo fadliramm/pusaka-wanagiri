@@ -33,6 +33,13 @@
     jonggrangBatu: { head: 'sanggul', kulit: '#a69d8d', kulitG: '#7d7567', baju: '#948b7b', bajuG: '#6e675a', kain: '#857d6f', kainG: '#615a4f', rambut: '#787062', sabuk: '#bfb59e', wanita: true },
     wargaA:        { head: 'sanggul', kulit: '#a69d8d', kulitG: '#7d7567', baju: '#8f8676', bajuG: '#696256', kain: '#7d7465', kainG: '#5c5549', rambut: '#7a7264', sabuk: '#b5ab96', wanita: true },
     wargaB:        { head: 'iket',    kulit: '#a39a8a', kulitG: '#7a7264', baju: '#8a8171', bajuG: '#665f53', kain: '#7a7162', kainG: '#595246', rambut: '#70685b', iket: '#70685b', iketG: '#524b41', sabuk: '#b0a692' },
+    // Bab 5: Danau Janji (Sumatra Utara - Batak Toba)
+    samosir:       { head: 'iket',    kulit: '#dfa67a', kulitG: '#b57b50', baju: '#efe4cc', bajuG: '#c9bc9f', kain: '#2b2630', kainG: '#18151c', rambut: '#241816', iket: '#b8322a', iketG: '#7d1e19', sabuk: '#b8322a' },
+    toba:          { head: 'iket',    kulit: '#cf9164', kulitG: '#9e623c', baju: '#2e516e', bajuG: '#1d364d', kain: '#29242e', kainG: '#18151c', rambut: '#2b262a', iket: '#241f26', iketG: '#120f14', sabuk: '#b8322a', kumis: '#2b262a' },
+    ompung:        { head: 'sanggul', kulit: '#d49a6f', kulitG: '#a86f49', baju: '#8f2926', bajuG: '#631b19', kain: '#29242e', kainG: '#18151c', rambut: '#c4beb6', sabuk: '#f0e6d2', wanita: true },
+    poltak:        { head: 'iket',    kulit: '#d49668', kulitG: '#a66b44', baju: '#8a5d3b', bajuG: '#613f26', kain: '#2c3d4f', kainG: '#1c2936', rambut: '#261d1a', iket: '#b8322a', iketG: '#7a1f1a', sabuk: '#f0e6d2', kumis: '#261d1a' },
+    pelautToba:    { head: 'caping',  kulit: '#c98b5e', kulitG: '#99603a', baju: '#356a8a', bajuG: '#224961', kain: '#2c3642', kainG: '#1c232b', rambut: '#2a1c18', sabuk: '#f0e6d2' },
+    tiur:          { head: 'sanggul', kulit: '#e6b285', kulitG: '#bf875a', baju: '#b8322a', bajuG: '#87221d', kain: '#222633', kainG: '#141721', rambut: '#22181c', sabuk: '#f0e6d2', wanita: true },
   });
 
   // ---------- 2. 7 MUSUH STYLIZED 2.5D HD ----------
@@ -173,6 +180,32 @@
           g.fillStyle = '#8a2626'; g.beginPath(); g.roundRect(cx + 10, by - 66, 18, 30, 5); g.fill(); g.stroke();
         }
       });
+    } else if (type === 'silumanIkan') {
+      c = make(96, 112, g => {
+        const cx = 48, cy = 62 + bob * 1.4;
+        g.strokeStyle = OUT; g.lineWidth = 3;
+        // Ekor sirip biru berkilau
+        g.fillStyle = gLin(g, cx, cy + 16, cx, cy + 44, [[0, '#368aa3'], [1, '#1d5669']]);
+        g.beginPath(); g.moveTo(cx - 10, cy + 16); g.lineTo(cx - 24, cy + 42); g.quadraticCurveTo(cx, cy + 32, cx + 24, cy + 42); g.lineTo(cx + 10, cy + 16); g.closePath(); g.fill(); g.stroke();
+        // Sirip punggung emas
+        g.fillStyle = '#f2c55c';
+        g.beginPath(); g.moveTo(cx - 12, cy - 26); g.lineTo(cx, cy - 46); g.lineTo(cx + 12, cy - 26); g.closePath(); g.fill(); g.stroke();
+        // Sirip samping
+        for (const s of [-1, 1]) {
+          g.fillStyle = '#5bbad0';
+          g.beginPath(); g.ellipse(cx + s * 28, cy + 4, 11, 6, s * (frame ? 0.5 : -0.2), 0, Math.PI * 2); g.fill(); g.stroke();
+        }
+        // Tubuh & kepala siluman ikan bulat bersisik
+        g.fillStyle = gRad(g, cx - 8, cy - 10, 4, cx, cy, 32, [[0, '#9be8f2'], [0.55, '#3b98b0'], [1, '#1c5366']]);
+        g.beginPath(); g.ellipse(cx, cy, 24, 28, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+        // Sisik emas halus
+        g.strokeStyle = 'rgba(255, 224, 138, 0.55)'; g.lineWidth = 2;
+        for (const [sx, sy] of [[-8, 6], [8, 6], [0, 14]]) { g.beginPath(); g.arc(cx + sx, cy + sy, 6, 0, Math.PI); g.stroke(); }
+        // Mata mistis bercahaya cyan
+        g.strokeStyle = OUT; g.lineWidth = 2.6;
+        g.fillStyle = '#d9ffff'; g.beginPath(); g.arc(cx - 10, cy - 8, 5.5, 0, Math.PI * 2); g.arc(cx + 10, cy - 8, 5.5, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.fillStyle = '#143847'; g.beginPath(); g.arc(cx - 10, cy - 8, 2.4, 0, Math.PI * 2); g.arc(cx + 10, cy - 8, 2.4, 0, Math.PI * 2); g.fill();
+      });
     }
     return enemyCache[key] = c;
   }
@@ -290,6 +323,49 @@
         g.fillStyle = batu ? '#706e75' : '#c978ff'; g.beginPath(); g.arc(cx, by - 166, 7, 0, Math.PI * 2); g.fill(); g.stroke();
         if (!lemas) {
           g.fillStyle = '#ff4d6d'; g.beginPath(); g.arc(cx - 9, by - 141, 4.5, 0, Math.PI * 2); g.arc(cx + 9, by - 141, 4.5, 0, Math.PI * 2); g.fill();
+        }
+      });
+    } else if (id === 'naga') {
+      c = make(192, 192, g => {
+        const cx = 96, by = 178 + bob;
+        const kalah = state === 'kalah';
+        g.strokeStyle = OUT; g.lineWidth = 4;
+        // Ekor & tubuh naga air melingkar anggun
+        g.fillStyle = kalah ? '#648591' : gRad(g, cx - 18, by - 58, 10, cx, by - 48, 74, [[0, '#6ed1db'], [0.55, '#2b8a9c'], [1, '#174e5e']]);
+        g.beginPath(); g.ellipse(cx, by - 46, 68, 38, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+        // Punggung bersisik emas berkilau
+        g.fillStyle = kalah ? '#96a8ad' : '#f2c55c';
+        for (let i = -3; i <= 3; i++) {
+          g.beginPath(); g.moveTo(cx + i * 16 - 6, by - 76); g.lineTo(cx + i * 16, by - 92); g.lineTo(cx + i * 16 + 6, by - 76); g.closePath(); g.fill(); g.stroke();
+        }
+        // Leher melengkung + dada sisik biru muda
+        g.fillStyle = kalah ? '#73949e' : gLin(g, cx - 22, by - 134, cx + 22, by - 50, [[0, '#46b0bf'], [1, '#1e697a']]);
+        g.beginPath(); g.roundRect(cx - 26, by - 128, 52, 74, 22); g.fill(); g.stroke();
+        g.fillStyle = kalah ? '#9bb0b5' : '#b8f2f5';
+        g.beginPath(); g.roundRect(cx - 12, by - 118, 24, 56, 10); g.fill(); g.stroke();
+        // Surai ombak di sisi kepala
+        for (const s of [-1, 1]) {
+          g.fillStyle = kalah ? '#89a3ab' : '#7fd8e8';
+          g.beginPath(); g.moveTo(cx + s * 22, by - 144); g.quadraticCurveTo(cx + s * 64, by - 150 + (frame ? -6 : 6), cx + s * 52, by - 108); g.quadraticCurveTo(cx + s * 36, by - 116, cx + s * 22, by - 116); g.closePath(); g.fill(); g.stroke();
+        }
+        // Tanduk emas melengkung khas naga Nusantara
+        for (const s of [-1, 1]) {
+          g.fillStyle = '#f2c55c';
+          g.beginPath(); g.moveTo(cx + s * 16, by - 148); g.quadraticCurveTo(cx + s * 34, by - 178, cx + s * 42, by - 166); g.quadraticCurveTo(cx + s * 26, by - 158, cx + s * 24, by - 140); g.closePath(); g.fill(); g.stroke();
+        }
+        // Kepala naga
+        g.fillStyle = kalah ? '#7a98a3' : gRad(g, cx - 8, by - 142, 6, cx, by - 134, 38, [[0, '#8fe3e8'], [0.55, '#3393a6'], [1, '#1a5666']]);
+        g.beginPath(); g.ellipse(cx, by - 134, 34, 26, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+        // Mata berkilau emas (tertutup saat lumpuh/kalah)
+        if (lemas) {
+          g.strokeStyle = OUT; g.lineWidth = 4;
+          g.beginPath(); g.moveTo(cx - 19, by - 134); g.lineTo(cx - 7, by - 134); g.moveTo(cx + 7, by - 134); g.lineTo(cx + 19, by - 134); g.stroke();
+        } else {
+          g.fillStyle = '#ffe98a'; g.beginPath(); g.ellipse(cx - 13, by - 136, 7, 5, 0.2, 0, Math.PI * 2); g.ellipse(cx + 13, by - 136, 7, 5, -0.2, 0, Math.PI * 2); g.fill(); g.stroke();
+          g.fillStyle = '#143847'; g.beginPath(); g.arc(cx - 13, by - 136, 2.8, 0, Math.PI * 2); g.arc(cx + 13, by - 136, 2.8, 0, Math.PI * 2); g.fill();
+        }
+        if (raung) {
+          g.fillStyle = '#6fe6f5'; g.beginPath(); g.ellipse(cx, by - 118, 16, 8, 0, 0, Math.PI * 2); g.fill(); g.stroke();
         }
       });
     }
@@ -455,4 +531,59 @@
     g.fillStyle = '#e3d6ba';
     for (const bx of [14, 54, 94]) { g.fillRect(bx, 12, 32, 18); g.strokeRect(bx, 12, 32, 18); }
   }), { w: 50, h: 46, zOff: -4 });
+
+  // ---------- 5. PROPERTI SEMENTARA BAB 5 (AKAN DIGANTI PNG LUKISAN SETELAH KUOTA RESET) ----------
+  SpritesHD.daftarObj('rumahBatak', make(300, 260, g => {
+    g.strokeStyle = OUT; g.lineWidth = 3.5;
+    // Tiang panggung kayu
+    for (const x of [48, 96, 184, 232]) { g.fillStyle = '#734a2b'; g.fillRect(x, 168, 18, 76); g.strokeRect(x, 168, 18, 76); }
+    g.fillStyle = '#573620'; g.beginPath(); g.roundRect(38, 160, 224, 16, 4); g.fill(); g.stroke();
+    // Dinding kayu + ukiran gorga merah-hitam-putih
+    g.fillStyle = gLin(g, 48, 102, 252, 166, [[0, '#9c6640'], [1, '#663f24']]);
+    g.beginPath(); g.roundRect(46, 104, 208, 60, 4); g.fill(); g.stroke();
+    g.fillStyle = '#b8322a'; g.fillRect(46, 106, 208, 12); g.strokeRect(46, 106, 208, 12);
+    g.fillStyle = '#f0e6d2'; g.fillRect(46, 118, 208, 6);
+    g.fillStyle = '#241f26'; g.fillRect(46, 124, 208, 5);
+    // Jendela hangat berpendar
+    for (const wx of [76, 192]) { g.fillStyle = '#3a2117'; g.fillRect(wx, 134, 30, 22); g.strokeRect(wx, 134, 30, 22); g.fillStyle = '#ffd766'; g.fillRect(wx + 4, 138, 22, 14); }
+    // Atap pelana melengkung ijuk gelap
+    g.fillStyle = gLin(g, 150, 14, 150, 118, [[0, '#4f4a57'], [0.55, '#36323b'], [1, '#211e24']]);
+    g.beginPath(); g.moveTo(16, 16); g.quadraticCurveTo(150, 54, 284, 16); g.lineTo(272, 114); g.lineTo(28, 114); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#b8322a'; g.fillRect(62, 92, 176, 10); g.strokeRect(62, 92, 176, 10);
+  }), { w: 112, h: 96, zOff: -8 });
+
+  SpritesHD.daftarObj('lumbungBatak', make(220, 210, g => {
+    g.strokeStyle = OUT; g.lineWidth = 3.2;
+    for (const x of [42, 158]) { g.fillStyle = '#734a2b'; g.fillRect(x, 136, 16, 62); g.strokeRect(x, 136, 16, 62); }
+    g.fillStyle = gLin(g, 36, 86, 184, 140, [[0, '#a66e44'], [1, '#6b4226']]);
+    g.beginPath(); g.roundRect(36, 88, 148, 52, 4); g.fill(); g.stroke();
+    g.fillStyle = '#b8322a'; g.fillRect(36, 90, 148, 10); g.strokeRect(36, 90, 148, 10);
+    g.fillStyle = gLin(g, 110, 14, 110, 96, [[0, '#4f4a57'], [1, '#242029']]);
+    g.beginPath(); g.moveTo(18, 18); g.quadraticCurveTo(110, 44, 202, 18); g.lineTo(192, 94); g.lineTo(28, 94); g.closePath(); g.fill(); g.stroke();
+  }), { w: 78, h: 74, zOff: -6 });
+
+  SpritesHD.daftarObj('solu', make(200, 90, g => {
+    g.strokeStyle = OUT; g.lineWidth = 3;
+    g.fillStyle = gLin(g, 16, 30, 184, 76, [[0, '#ad7746'], [1, '#633c20']]);
+    g.beginPath(); g.moveTo(10, 32); g.quadraticCurveTo(100, 46, 190, 32); g.quadraticCurveTo(164, 74, 100, 74); g.quadraticCurveTo(36, 74, 10, 32); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#b8322a'; g.fillRect(10, 24, 18, 12); g.strokeRect(10, 24, 18, 12); g.fillRect(172, 24, 18, 12); g.strokeRect(172, 24, 18, 12);
+    g.fillStyle = '#f0e6d2'; g.fillRect(46, 40, 108, 6);
+  }), { w: 62, h: 28, zOff: -2 });
+
+  SpritesHD.daftarObj('pinusToba', make(150, 210, g => {
+    g.fillStyle = '#63402b'; g.strokeStyle = OUT; g.lineWidth = 3;
+    g.fillRect(67, 148, 16, 52); g.strokeRect(67, 148, 16, 52);
+    for (const [y, w, h, c1, c2] of [[116, 120, 52, '#357362', '#1f473e'], [80, 98, 50, '#448c75', '#285c4e'], [46, 74, 46, '#56a68a', '#357360'], [16, 50, 42, '#6ec2a2', '#478c74']]) {
+      g.fillStyle = gLin(g, 75, y, 75, y + h, [[0, c1], [1, c2]]);
+      g.beginPath(); g.moveTo(75, y); g.lineTo(75 + w / 2, y + h); g.quadraticCurveTo(75, y + h + 8, 75 - w / 2, y + h); g.closePath(); g.fill(); g.stroke();
+    }
+  }), { w: 50, h: 66, zOff: -2 });
+
+  SpritesHD.daftarObj('guaDanau', make(300, 210, g => {
+    g.strokeStyle = OUT; g.lineWidth = 3.5;
+    g.fillStyle = gLin(g, 150, 20, 150, 196, [[0, '#627c8a'], [0.55, '#425866'], [1, '#263640']]);
+    g.beginPath(); g.moveTo(16, 196); g.lineTo(54, 48); g.quadraticCurveTo(150, 14, 246, 48); g.lineTo(284, 196); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = gRad(g, 150, 156, 10, 150, 156, 54, [[0, '#5ad6eb'], [0.5, '#1e586e'], [1, '#0e1f2b']]);
+    g.beginPath(); g.arc(150, 196, 48, Math.PI, Math.PI * 2); g.closePath(); g.fill(); g.stroke();
+  }), { w: 150, h: 104, zOff: -12 });
 })();

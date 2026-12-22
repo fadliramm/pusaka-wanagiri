@@ -68,10 +68,22 @@ const Jurnal = (() => {
       taktik: 'Bebaskan 3 warga yang menangis di Pelataran Seribu Candi untuk menerima mantranya.',
     },
     {
-      id: 'durgasana', nama: 'Ki Durgasana', jenis: 'Dukun Keraton (Bos Akhir)', asal: 'Antagonis Utama',
+      id: 'durgasana', nama: 'Ki Durgasana', jenis: 'Dukun Keraton (Bos Bab 4)', asal: 'Antagonis Bagian Satu',
       sprite: () => Sprites.durga.jalan[0],
       ket: 'Dukun serakah yang menghasut luka lama para penjaga demi mengumpulkan ketiga Batu Pamor.',
       taktik: 'Tebas balik bola ilmunya tepat saat mendekat. Di fase tiruan, hanya sosok asli yang memiliki bayangan di lantai.',
+    },
+    {
+      id: 'silumanIkan', nama: 'Siluman Ikan', jenis: 'Makhluk Air', asal: 'Legenda Danau Toba',
+      sprite: () => Sprites.silumanIkan[0],
+      ket: 'Penjaga air bersisik biru-emas yang melompat dari aliran Hulu Pinus dan Gua Dasar Danau.',
+      taktik: 'Menghindar dengan guling (Shift) saat tubuhnya bergetar bersiap menerjang, lalu balas saat ia kelelahan.',
+    },
+    {
+      id: 'naga', nama: 'Naga Danau', jenis: 'Penjaga Danau (Bos Bab 5)', asal: 'Asal-Usul Danau Toba',
+      sprite: () => Sprites.naga.jalan[0],
+      ket: 'Wujud murka sang ibu ikan emas yang janji suaminya diingkari hingga melahirkan Danau Toba.',
+      taktik: 'Buka kedua Pintu Air Arena kiri dan kanan bersamaan (E) untuk menyurutkan air hingga ia terdampar, lalu tebas!',
     },
   ];
 
@@ -80,6 +92,7 @@ const Jurnal = (() => {
     { bab: 2, nama: 'Karang Segara', warna: '#4795a3', peta: [['karang', 'Desa Pesisir'], ['bakau', 'Hutan Bakau'], ['kapal', 'Kapal Batu']] },
     { bab: 3, nama: 'Argasari', warna: '#c47a44', peta: [['argasari', 'Desa Argasari'], ['lereng', 'Lereng Gunung'], ['kawah', 'Dasar Kawah']] },
     { bab: 4, nama: 'Kotaraja', warna: '#9e54b5', peta: [['kotaraja', 'Ibu Kota'], ['pelataran', 'Seribu Candi'], ['istana', 'Istana Kotaraja']] },
+    { bab: 5, nama: 'Danau Toba', warna: '#3a9eb0', peta: [['toba', 'Desa Tepi Danau'], ['hulu', 'Hulu Pinus'], ['dasar', 'Gua Dasar Danau']] },
   ];
 
   const BOS_ARENA = [
@@ -87,11 +100,13 @@ const Jurnal = (() => {
     { id: 'nakhoda', nama: 'Nakhoda Batu', peta: 'kapal', buka: s => s.quest >= 13, x: 352, y: 270, ket: 'Bab 2 · Geladak Kapal Batu (Meriam)' },
     { id: 'penjaga', nama: 'Penjaga Kawah', peta: 'kawah', buka: s => s.quest >= 20, x: 352, y: 270, ket: 'Bab 3 · Dasar Kawah (Empat Tungku)' },
     { id: 'durgasana', nama: 'Ki Durgasana', peta: 'istana', buka: s => s.quest >= 26, x: 352, y: 270, ket: 'Bab 4 · Singgasana Istana (Tebas Balik)' },
+    { id: 'naga', nama: 'Naga Danau', peta: 'dasar', buka: s => s.quest >= 32, x: 352, y: 270, ket: 'Bab 5 · Gua Dasar Danau (Dua Pintu Air)' },
   ];
 
   const PETI_IDS = [
     'hutanA', 'hutanB', 'candiA', 'candiB', 'karangA', 'bakauA', 'bakauB', 'kapalA', 'kapalB',
     'argaA', 'lerengA', 'lerengB', 'kawahA', 'kawahB', 'kotaA', 'pelA', 'pelB', 'istanaA', 'istanaB',
+    'tobaA', 'huluA', 'huluB', 'dasarA', 'dasarB',
   ];
 
   const ikonCache = {};
@@ -99,7 +114,7 @@ const Jurnal = (() => {
     if (!ikonCache[entri.id]) {
       let src = null;
       if (typeof SpritesHD !== 'undefined') {
-        if (['buto', 'nakhoda', 'penjaga', 'durgasana'].includes(entri.id)) src = SpritesHD.getBoss(entri.id, 'jalan', 0);
+        if (['buto', 'nakhoda', 'penjaga', 'durgasana', 'naga'].includes(entri.id)) src = SpritesHD.getBoss(entri.id, 'jalan', 0);
         else if (entri.id === 'jonggrang') src = SpritesHD.getChar('jonggrang', 'down', 0);
         else src = SpritesHD.getEnemy(entri.id, 'santai', 0, 'down');
       }
@@ -114,8 +129,8 @@ const Jurnal = (() => {
     const c = document.createElement('canvas');
     c.width = m.W; c.height = m.H;
     const g = c.getContext('2d');
-    const lantai = m.dungeon ? '#766b78' : m.id === 'karang' ? '#d9be89' : m.id === 'bakau' ? '#636146' : m.id === 'lereng' || m.id === 'argasari' ? '#7a965a' : '#6b9444';
-    const dinding = m.dungeon ? '#221b28' : m.id === 'karang' || m.id === 'bakau' ? '#2e6a78' : '#2d472c';
+    const lantai = m.dungeon ? (m.id === 'dasar' ? '#546c7a' : '#766b78') : m.id === 'karang' ? '#d9be89' : m.id === 'bakau' ? '#636146' : m.id === 'lereng' || m.id === 'argasari' || m.id === 'toba' ? '#7a965a' : m.id === 'hulu' ? '#457048' : '#6b9444';
+    const dinding = m.dungeon ? (m.id === 'dasar' ? '#152430' : '#221b28') : m.id === 'karang' || m.id === 'bakau' || m.id === 'toba' ? '#2e6a78' : '#2d472c';
     for (let y = 0; y < m.H; y++) {
       for (let x = 0; x < m.W; x++) {
         g.fillStyle = m.solid[y][x] ? dinding : lantai;
@@ -172,18 +187,20 @@ const Jurnal = (() => {
     if (S.quest >= 20) buka('penjaga');
     if (S.quest >= 23) { buka('arca'); buka('jonggrang'); }
     if (S.quest >= 26) buka('durgasana');
+    if (S.quest >= 29) buka('silumanIkan');
+    if (S.quest >= 32) buka('naga');
   }
 
   function hitungPersen(S) {
     sinkronPustaka(S);
     const peta = Object.keys(S.kunjung || {}).length;
     const peti = PETI_IDS.filter(id => S.peti && S.peti[id]).length;
-    const side = [S.kantong === 2, S.golok >= 2, S.asah, S.jamuAkar, S.gunungan].filter(Boolean).length;
+    const side = [S.kantong === 2, S.golok >= 2, S.asah, S.jamuAkar, S.gunungan, S.ulosBerkah].filter(Boolean).length;
     const istimewa = [S.tasMaks >= 12, S.jimat, S.terompah, S.rompi].filter(Boolean).length;
     const pustaka = PUSTAKA.filter(p => S.pustaka && S.pustaka[p.id] && S.pustaka[p.id].temu).length;
-    const utama = Math.min(27, S.quest || 0);
+    const utama = Math.min(33, S.quest || 0);
     const total = utama + peta + peti + side * 3 + istimewa * 2 + pustaka;
-    const maks = 27 + 12 + PETI_IDS.length + 15 + 8 + PUSTAKA.length;
+    const maks = 33 + 15 + PETI_IDS.length + 18 + 8 + PUSTAKA.length;
     return { persen: Math.min(100, Math.round(total / maks * 100)), peta, peti, petiMaks: PETI_IDS.length, side, istimewa, pustaka };
   }
 
@@ -214,6 +231,7 @@ const Jurnal = (() => {
           { nama: 'Tiga Mutiara Buyung', lokasi: 'Karang Segara & Bakau', selesai: S.asah, status: S.asah ? 'Selesai (+1 Kekuatan Golok)' : `${S.mutiara || 0}/3 mutiara ditemukan` },
           { nama: 'Tiga Bunga Edelweis', lokasi: 'Argasari & Lereng Gunung', selesai: S.jamuAkar, status: S.jamuAkar ? 'Selesai (+1 Melati)' : `${S.edelweis || 0}/3 edelweis dipetik` },
           { nama: 'Tiga Wayang Ki Dalang', lokasi: 'Kotaraja, Pelataran & Istana', selesai: S.gunungan, status: S.gunungan ? 'Selesai (+1 Kekuatan Golok)' : `${S.wayang || 0}/3 wayang ditemukan` },
+          { nama: 'Tiga Benang Ulos Kak Tiur', lokasi: 'Danau Toba, Hulu Pinus & Gua Dasar', selesai: S.ulosBerkah, status: S.ulosBerkah ? 'Selesai (+1 Melati)' : `${S.benang || 0}/3 benang ulos ditemukan` },
         ];
         const barang = [
           ['Tas Anyaman Besar', S.tasMaks >= 12],
@@ -225,7 +243,7 @@ const Jurnal = (() => {
           <div class="jCard">
             <div class="jBarHead"><strong>Kemajuan Petualangan</strong><span>${p.persen}%</span></div>
             <div class="jBar"><div style="width:${p.persen}%"></div></div>
-            <p class="jStat">Peta: ${p.peta}/12 · Peti: ${p.peti}/${p.petiMaks} · Misi Sampingan: ${p.side}/5 · Pusaka Toko: ${p.istimewa}/4</p>
+            <p class="jStat">Peta: ${p.peta}/15 · Peti: ${p.peti}/${p.petiMaks} · Misi Sampingan: ${p.side}/6 · Pusaka Toko: ${p.istimewa}/4</p>
           </div>
           <div class="jCard">
             <h3>Misi Utama (${Simpanan.bab(S.quest)})</h3>
