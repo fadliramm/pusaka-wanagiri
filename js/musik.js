@@ -23,6 +23,16 @@ const Musik = (() => {
     toba: { ketuk: 0.48, bonang: 0.55, suling: 0.72, kendang: 'x..o..x.x...o..o', balungan: [5, 0, 6, 5, 3, 5, 6, 0, 7, 6, 5, 3, 2, 0, 3, 0, 5, 3, 2, 1, 2, 3, 5, 0, 6, 5, 3, 2, 1, 0, 0, 0] },
     hulu: { ketuk: 0.60, bonang: 0.30, suling: 0.45, kendang: 'x.....o.x.....o.', balungan: [2, 0, 3, 0, 5, 0, 3, 0, 6, 0, 5, 0, 3, 0, 2, 0, 1, 0, 2, 0, 3, 0, 5, 0, 3, 0, 2, 0, 1, 0, 0, 0] },
     dasar: { ketuk: 0.74, bonang: 0.22, suling: 0.15, kendang: 'x.......x...o...', balungan: [1, 0, 0, 3, 0, 0, 2, 0, 1, 0, 0, 7, 0, 0, 5, 0, 4, 0, 0, 5, 0, 0, 3, 0, 2, 0, 1, 0, 7, 0, 1, 0] },
+    girah: { ketuk: 0.44, bonang: 0.72, suling: 0.45, kendang: 'x.o.x..ox.o.x.oo', balungan: [3, 4, 3, 0, 1, 0, 7, 1, 3, 4, 5, 4, 3, 0, 0, 0, 7, 1, 3, 1, 7, 0, 5, 4, 3, 0, 4, 3, 1, 0, 0, 0] },
+    setra: { ketuk: 0.62, bonang: 0.35, suling: 0.20, kendang: 'x.....o.x...o...', balungan: [7, 0, 1, 0, 3, 0, 4, 0, 3, 0, 1, 0, 7, 0, 0, 0, 4, 0, 5, 0, 7, 0, 5, 0, 4, 0, 3, 0, 1, 0, 0, 0] },
+    pura:  { ketuk: 0.56, bonang: 0.55, suling: 0.10, kendang: 'x..ox...x..ox.o.', balungan: [1, 0, 4, 3, 1, 0, 7, 0, 4, 0, 5, 4, 3, 0, 1, 0, 7, 0, 4, 5, 7, 0, 1, 0, 5, 4, 3, 1, 7, 0, 1, 0] },
+    sade:  { ketuk: 0.46, bonang: 0.65, suling: 0.68, kendang: 'x..o..x.x..o.xo.', balungan: [5, 0, 6, 5, 3, 2, 3, 0, 5, 6, 7, 6, 5, 0, 3, 0, 2, 3, 5, 3, 2, 0, 1, 0, 2, 3, 5, 6, 5, 3, 2, 0] },
+    bukit: { ketuk: 0.54, bonang: 0.42, suling: 0.55, kendang: 'x...o..xx...o...', balungan: [3, 0, 5, 0, 6, 0, 5, 3, 2, 0, 3, 0, 5, 0, 0, 0, 6, 0, 7, 0, 6, 0, 5, 3, 2, 0, 1, 0, 2, 0, 3, 0] },
+    seger: { ketuk: 0.66, bonang: 0.28, suling: 0.35, kendang: 'x.....o.x.....o.', balungan: [1, 0, 2, 0, 3, 0, 5, 0, 6, 0, 5, 0, 3, 0, 2, 0, 1, 0, 7, 0, 6, 0, 5, 0, 3, 0, 2, 0, 1, 0, 0, 0] },
+    gerhana:     { ketuk: 0.68, bonang: 0.30, suling: 0.20, kendang: 'x...x...x...o...', balungan: [1, 0, 0, 7, 0, 0, 5, 0, 4, 0, 0, 2, 0, 0, 1, 0, 7, 0, 0, 5, 0, 0, 4, 0, 2, 0, 1, 0, 7, 0, 1, 0] },
+    jalanlangit: { ketuk: 0.52, bonang: 0.50, suling: 0.45, kendang: 'x..o.x..x..o.xo.', balungan: [5, 0, 7, 0, 1, 0, 2, 0, 3, 0, 5, 0, 7, 0, 5, 0, 6, 0, 5, 0, 3, 0, 2, 0, 1, 0, 2, 0, 3, 0, 5, 0] },
+    mulutkala:   { ketuk: 0.60, bonang: 0.40, suling: 0,    kendang: 'x..x..o.x..x..oo', balungan: [1, 0, 4, 0, 5, 0, 4, 0, 7, 0, 5, 0, 4, 0, 1, 0, 1, 0, 2, 0, 4, 0, 5, 0, 7, 0, 5, 0, 4, 0, 1, 0] },
+    kala:        { ketuk: 0.22, bonang: 0.85, suling: 0,    kendang: 'x.xxo.oxx.xxoxoo', balungan: [1, 1, 4, 5, 7, 5, 4, 1, 1, 2, 4, 5, 7, 1, 7, 5, 4, 5, 7, 5, 4, 2, 1, 7, 1, 4, 5, 7, 5, 4, 2, 1] },
     tamat: { ketuk: 0.46, bonang: 0.8, suling: 0.75, kendang: 'x...o.x.x..xo.oo', balungan: [1, 2, 3, 5, 6, 5, 3, 5, 6, 7, 6, 5, 3, 2, 3, 0, 5, 6, 7, 6, 5, 3, 5, 6, 5, 3, 2, 3, 2, 1, 1, 0] },
   };
 
@@ -97,9 +107,9 @@ const Musik = (() => {
   function ambience(ctx, out, mapId, player, dt) {
     ambT -= dt;
     if (ambT > 0) return;
-    if (mapId === 'karang' || mapId === 'toba') {
+    if (mapId === 'karang' || mapId === 'toba' || mapId === 'sade' || mapId === 'seger') {
       derau(ctx, out, 2.8, mapId === 'toba' ? 360 : 420, 0.8, mapId === 'toba' ? 0.032 : 0.04); ambT = 3.2 + Math.random() * 2.2;
-    } else if (mapId === 'lereng' || mapId === 'hulu') {
+    } else if (mapId === 'lereng' || mapId === 'hulu' || mapId === 'bukit' || mapId === 'jalanlangit') {
       derau(ctx, out, 2.2, mapId === 'hulu' ? 620 : 720, 2.2, 0.025); ambT = 2.6 + Math.random() * 2.5;
     } else if (mapId === 'dasar') {
       const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
@@ -107,6 +117,8 @@ const Musik = (() => {
       g.gain.setValueAtTime(0.024, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
       o.connect(g).connect(out); o.start(t); o.stop(t + 0.18);
       ambT = 2.0 + Math.random() * 2.6;
+    } else if (mapId === 'gerhana' || mapId === 'mulutkala') {
+      derau(ctx, out, 2.8, 150, 0.9, 0.04); ambT = 3.0 + Math.random() * 2.2;
     } else if (mapId === 'kawah') {
       derau(ctx, out, 2.6, 120, 0.8, 0.05); ambT = 2.8 + Math.random() * 2;
     } else if (mapId === 'desa' && player && Math.hypot(player.x - 184, player.y - 250) < 165) {
@@ -116,7 +128,7 @@ const Musik = (() => {
       g.gain.setValueAtTime(0.032, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
       o.connect(g).connect(out); o.start(t); o.stop(t + 0.3);
       ambT = 2.2 + Math.random() * 2.8;
-    } else if (['hutan', 'bakau', 'pelataran'].includes(mapId)) {
+    } else if (['hutan', 'bakau', 'pelataran', 'girah', 'setra', 'pura'].includes(mapId)) {
       // Jangkrik lembut di malam hari
       const t = ctx.currentTime;
       for (let k = 0; k < 3; k++) {

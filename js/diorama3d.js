@@ -15,9 +15,18 @@ const Diorama3D = (() => {
     kotaraja:  { sky: [0.72, 0.74, 0.82], amb: [0.56, 0.52, 0.52], sun: [1.08, 0.94, 0.76], sunDir: [0.48, 0.78, 0.38], fog: [0.82, 0.76, 0.70], fogD: 0.0010, rays: 0.22, night: 0.0 },
     pelataran: { sky: [0.18, 0.14, 0.32], amb: [0.30, 0.26, 0.42], sun: [0.54, 0.48, 0.76], sunDir: [-0.30, 0.85, 0.42], fog: [0.16, 0.12, 0.28], fogD: 0.0021, rays: 0.05, night: 0.55 },
     istana:    { sky: [0.18, 0.10, 0.24], amb: [0.32, 0.24, 0.34], sun: [0.55, 0.42, 0.58], sunDir: [0.20, 0.90, 0.38], fog: [0.16, 0.09, 0.22], fogD: 0.0020, rays: 0.0,  night: 0.58 },
-    toba:      { sky: [0.56, 0.74, 0.84], amb: [0.52, 0.54, 0.56], sun: [0.98, 0.90, 0.74], sunDir: [0.46, 0.74, 0.42], fog: [0.72, 0.80, 0.84], fogD: 0.0014, rays: 0.18, night: 0.05 },
-    hulu:      { sky: [0.38, 0.52, 0.62], amb: [0.40, 0.46, 0.50], sun: [0.76, 0.78, 0.72], sunDir: [0.32, 0.80, 0.44], fog: [0.36, 0.48, 0.54], fogD: 0.0019, rays: 0.12, night: 0.22 },
-    dasar:     { sky: [0.08, 0.18, 0.28], amb: [0.24, 0.34, 0.42], sun: [0.36, 0.54, 0.66], sunDir: [0.18, 0.90, 0.38], fog: [0.08, 0.16, 0.24], fogD: 0.0022, rays: 0.0,  night: 0.58 },
+    toba:        { sky: [0.56, 0.74, 0.84], amb: [0.52, 0.54, 0.56], sun: [0.98, 0.90, 0.74], sunDir: [0.46, 0.74, 0.42], fog: [0.72, 0.80, 0.84], fogD: 0.0014, rays: 0.18, night: 0.05 },
+    hulu:        { sky: [0.38, 0.52, 0.62], amb: [0.40, 0.46, 0.50], sun: [0.76, 0.78, 0.72], sunDir: [0.32, 0.80, 0.44], fog: [0.36, 0.48, 0.54], fogD: 0.0019, rays: 0.12, night: 0.22 },
+    dasar:       { sky: [0.08, 0.18, 0.28], amb: [0.24, 0.34, 0.42], sun: [0.36, 0.54, 0.66], sunDir: [0.18, 0.90, 0.38], fog: [0.08, 0.16, 0.24], fogD: 0.0022, rays: 0.0,  night: 0.58 },
+    girah:       { sky: [0.54, 0.38, 0.56], amb: [0.46, 0.38, 0.44], sun: [0.92, 0.68, 0.54], sunDir: [0.44, 0.64, 0.44], fog: [0.50, 0.36, 0.50], fogD: 0.0016, rays: 0.14, night: 0.16 },
+    setra:       { sky: [0.24, 0.14, 0.34], amb: [0.32, 0.24, 0.38], sun: [0.60, 0.40, 0.64], sunDir: [-0.30, 0.80, 0.42], fog: [0.22, 0.13, 0.30], fogD: 0.0022, rays: 0.06, night: 0.48 },
+    pura:        { sky: [0.18, 0.10, 0.26], amb: [0.28, 0.20, 0.32], sun: [0.52, 0.36, 0.56], sunDir: [0.20, 0.88, 0.38], fog: [0.16, 0.09, 0.22], fogD: 0.0022, rays: 0.0,  night: 0.60 },
+    sade:        { sky: [0.80, 0.58, 0.60], amb: [0.54, 0.46, 0.48], sun: [0.98, 0.78, 0.66], sunDir: [0.50, 0.58, 0.42], fog: [0.76, 0.62, 0.62], fogD: 0.0013, rays: 0.16, night: 0.10 },
+    bukit:       { sky: [0.68, 0.48, 0.54], amb: [0.48, 0.42, 0.46], sun: [0.88, 0.68, 0.58], sunDir: [0.42, 0.66, 0.44], fog: [0.62, 0.48, 0.52], fogD: 0.0016, rays: 0.14, night: 0.20 },
+    seger:       { sky: [0.22, 0.22, 0.36], amb: [0.30, 0.34, 0.44], sun: [0.64, 0.54, 0.68], sunDir: [0.22, 0.86, 0.40], fog: [0.18, 0.20, 0.32], fogD: 0.0020, rays: 0.04, night: 0.54 },
+    gerhana:     { sky: [0.08, 0.08, 0.20], amb: [0.24, 0.22, 0.34], sun: [0.64, 0.50, 0.26], sunDir: [0.20, 0.86, 0.40], fog: [0.07, 0.07, 0.18], fogD: 0.0022, rays: 0.08, night: 0.62 },
+    jalanlangit: { sky: [0.09, 0.10, 0.26], amb: [0.26, 0.26, 0.40], sun: [0.72, 0.58, 0.32], sunDir: [0.18, 0.88, 0.38], fog: [0.09, 0.10, 0.24], fogD: 0.0020, rays: 0.10, night: 0.56 },
+    mulutkala:   { sky: [0.06, 0.06, 0.16], amb: [0.22, 0.20, 0.32], sun: [0.76, 0.58, 0.24], sunDir: [0.15, 0.90, 0.36], fog: [0.06, 0.05, 0.14], fogD: 0.0023, rays: 0.05, night: 0.65 },
   };
 
   // ---------- MATEMATIKA MATRIKS 4x4 (COLUMN-MAJOR) ----------
@@ -582,7 +591,7 @@ const Diorama3D = (() => {
       const hdAda = typeof SpritesHD !== 'undefined';
 
       // Bangunan, pohon, dan properti HD di seluruh peta
-      const POHON_GOYANG = new Set(['beringin', 'pohonA', 'pohonB', 'pohonC', 'pohonD', 'kelapa', 'pinus', 'pinusToba', 'bakau', 'pohonPisang', 'semak', 'semakHutan', 'teh']);
+      const POHON_GOYANG = new Set(['beringin', 'pohonA', 'pohonB', 'pohonC', 'pohonD', 'kelapa', 'pinus', 'pinusToba', 'bakau', 'pohonPisang', 'semak', 'semakHutan', 'teh', 'penjor']);
       for (const o of [...mData.billboardStatis, ...dynM.billboard]) {
         if (Math.abs(o.x - tx) > 340 || Math.abs(o.base - tz) > 290) continue;
         const hd = hdAda ? SpritesHD.getObj(o.name) : null;
@@ -637,8 +646,8 @@ const Diorama3D = (() => {
         const hdE = hdAda ? SpritesHD.getEnemy(e.type, e.state, f, e.dir) : null;
         if (hdE) {
           const hOff = e.type === 'leak' ? 12 + Math.sin(time * 3 + e.a) * 3 : e.type === 'banaspati' ? 5 + Math.sin(time * 4 + e.a) * 2.5 : 0;
-          const sz = { tuyul: [20, 23], leak: [28, 28], kepiting: [28, 22], awak: [25, 31], lutung: [26, 28], banaspati: [28, 28], arca: [26, 32], silumanIkan: [25, 29] }[e.type] || [24, 28];
-          const flip = ['tuyul', 'leak', 'lutung', 'banaspati', 'silumanIkan'].includes(e.type) ? !!e.left : false;
+          const sz = { tuyul: [20, 23], leak: [28, 28], kepiting: [28, 22], awak: [25, 31], lutung: [26, 28], banaspati: [28, 28], arca: [26, 32], silumanIkan: [25, 29], celuluk: [24, 28], bajangLaut: [25, 29], bayangKala: [26, 29] }[e.type] || [24, 28];
+          const flip = ['tuyul', 'leak', 'lutung', 'banaspati', 'silumanIkan', 'celuluk', 'bajangLaut', 'bayangKala'].includes(e.type) ? !!e.left : false;
           const tint = putih ? [2.6, 2.6, 2.6] : (e.state === 'siap' && Math.sin(time * 38) > 0 ? [1.35, 1.25, 1.1] : [1, 1, 1]);
           pushBill(getTex(hdE, false), e.x, hOff, e.y, sz[0], sz[1], flip, 1, e.type === 'banaspati' || e.type === 'leak' || putih ? 0.85 : 0.14, tint);
         } else {
@@ -657,7 +666,7 @@ const Diorama3D = (() => {
 
       // Bos (efek jurus/gelombang/jangkar + sosok bos Stylized 2.5D HD di atasnya!)
       if (bos && drawBossCanvas) {
-        const bId = { candi: 'buto', kapal: 'nakhoda', kawah: 'penjaga', istana: 'durgasana', dasar: 'naga' }[map.id];
+        const bId = { candi: 'buto', kapal: 'nakhoda', kawah: 'penjaga', istana: 'durgasana', dasar: 'naga', pura: 'rangda', seger: 'ombak', mulutkala: 'kala' }[map.id];
         const hdB = hdAda && bId ? SpritesHD.getBoss(bId, bos.state, Math.floor((bos.jalan || time) * 4) % 2) : null;
         bossG.clearRect(0, 0, BOSS_W, BOSS_H);
         bossG.save();

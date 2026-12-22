@@ -85,6 +85,42 @@ const Jurnal = (() => {
       ket: 'Wujud murka sang ibu ikan emas yang janji suaminya diingkari hingga melahirkan Danau Toba.',
       taktik: 'Buka kedua Pintu Air Arena kiri dan kanan bersamaan (E) untuk menyurutkan air hingga ia terdampar, lalu tebas!',
     },
+    {
+      id: 'celuluk', nama: 'Celuluk', jenis: 'Roh Malam', asal: 'Folklore Bali',
+      sprite: () => Sprites.celuluk[0],
+      ket: 'Pengikut malam bertopeng pucat yang menerjang cepat di sela kabut Setra Beringin.',
+      taktik: 'Guling (Shift) saat ia bergetar lalu balas tebas ketika ia kelelahan.',
+    },
+    {
+      id: 'rangda', nama: 'Calon Arang (Rangda)', jenis: 'Penjaga Senja (Bos Bab 6)', asal: 'Kisah Calon Arang',
+      sprite: () => Sprites.rangda.jalan[0],
+      ket: 'Seorang ibu yang hatinya hancur karena putrinya dikucilkan, lalu amarahnya mewujud menjadi badai kutukan.',
+      taktik: 'Berdirilah di dalam lingkaran Perisai Cahaya Barong lalu tebas tepat saat kutukannya mendekat untuk memantulkannya!',
+    },
+    {
+      id: 'bajangLaut', nama: 'Bajang Laut', jenis: 'Roh Ombak', asal: 'Pesisir Lombok',
+      sprite: () => Sprites.bajangLaut[0],
+      ket: 'Makhluk air laut yang lahir dari gelombang pasang dan menyemburkan percikan ombak.',
+      taktik: 'Tebas bola airnya atau dekati cepat dengan guling (Shift).',
+    },
+    {
+      id: 'ombak', nama: 'Panglima Ombak', jenis: 'Penjaga Teluk (Bos Bab 7)', asal: 'Legenda Putri Mandalika',
+      sprite: () => Sprites.ombak.jalan[0],
+      ket: 'Wujud amarah tiga pangeran yang hampir berperang memperebutkan Putri Mandalika.',
+      taktik: 'Berdirilah di jalur karang bercahaya nyale agar selamat dari 3 ombak besar, lalu tebas saat ia kelelahan!',
+    },
+    {
+      id: 'bayangKala', nama: 'Bayang Gerhana', jenis: 'Roh Gerhana', asal: 'Jalan Langit',
+      sprite: () => Sprites.bayangKala[0],
+      ket: 'Serpihan gelap cincin gerhana yang berpatroli di sepanjang tangga batu di atas awan.',
+      taktik: 'Hindari terjangan cepatnya dengan guling (Shift), lalu balas dengan Tebasan Pamor.',
+    },
+    {
+      id: 'kala', nama: 'Batara Kala', jenis: 'Penelan Matahari (Bos Akhir)', asal: 'Kisah Gerhana Nusantara',
+      sprite: () => Sprites.kala.jalan[0],
+      ket: 'Sosok agung penelan matahari yang terlepas ketika segel tiga batu pamor dan kunci keris melemah.',
+      taktik: 'Tebas TEPAT saat cincin cahaya di lantai menutup ke lingkaran emas mengikuti irama lesung dan gong warga!',
+    },
   ];
 
   const WILAYAH = [
@@ -93,6 +129,9 @@ const Jurnal = (() => {
     { bab: 3, nama: 'Argasari', warna: '#c47a44', peta: [['argasari', 'Desa Argasari'], ['lereng', 'Lereng Gunung'], ['kawah', 'Dasar Kawah']] },
     { bab: 4, nama: 'Kotaraja', warna: '#9e54b5', peta: [['kotaraja', 'Ibu Kota'], ['pelataran', 'Seribu Candi'], ['istana', 'Istana Kotaraja']] },
     { bab: 5, nama: 'Danau Toba', warna: '#3a9eb0', peta: [['toba', 'Desa Tepi Danau'], ['hulu', 'Hulu Pinus'], ['dasar', 'Gua Dasar Danau']] },
+    { bab: 6, nama: 'Girah', warna: '#b85c9e', peta: [['girah', 'Desa Girah'], ['setra', 'Setra Beringin'], ['pura', 'Halaman Pura']] },
+    { bab: 7, nama: 'Lombok', warna: '#e38a7a', peta: [['sade', 'Desa Sade'], ['bukit', 'Bukit Merese'], ['seger', 'Pantai Seger']] },
+    { bab: 8, nama: 'Gerhana', warna: '#f2c55c', peta: [['gerhana', 'Wanagiri Gerhana'], ['jalanlangit', 'Jalan Langit'], ['mulutkala', 'Mulut Kala']] },
   ];
 
   const BOS_ARENA = [
@@ -101,12 +140,18 @@ const Jurnal = (() => {
     { id: 'penjaga', nama: 'Penjaga Kawah', peta: 'kawah', buka: s => s.quest >= 20, x: 352, y: 270, ket: 'Bab 3 · Dasar Kawah (Empat Tungku)' },
     { id: 'durgasana', nama: 'Ki Durgasana', peta: 'istana', buka: s => s.quest >= 26, x: 352, y: 270, ket: 'Bab 4 · Singgasana Istana (Tebas Balik)' },
     { id: 'naga', nama: 'Naga Danau', peta: 'dasar', buka: s => s.quest >= 32, x: 352, y: 270, ket: 'Bab 5 · Gua Dasar Danau (Dua Pintu Air)' },
+    { id: 'rangda', nama: 'Calon Arang (Rangda)', peta: 'pura', buka: s => s.quest >= 38, x: 352, y: 270, ket: 'Bab 6 · Halaman Pura (Perisai Barong)' },
+    { id: 'ombak', nama: 'Panglima Ombak', peta: 'seger', buka: s => s.quest >= 44, x: 352, y: 270, ket: 'Bab 7 · Pantai Seger (Jalur Nyale)' },
+    { id: 'kala', nama: 'Batara Kala', peta: 'mulutkala', buka: s => s.quest >= 50, x: 352, y: 270, ket: 'Bab 8 · Mulut Kala (Irama Lesung & Gong)' },
   ];
 
   const PETI_IDS = [
     'hutanA', 'hutanB', 'candiA', 'candiB', 'karangA', 'bakauA', 'bakauB', 'kapalA', 'kapalB',
     'argaA', 'lerengA', 'lerengB', 'kawahA', 'kawahB', 'kotaA', 'pelA', 'pelB', 'istanaA', 'istanaB',
     'tobaA', 'huluA', 'huluB', 'dasarA', 'dasarB',
+    'girahA', 'setraA', 'setraB', 'puraA', 'puraB',
+    'sadeA', 'bukitA', 'bukitB', 'segerA', 'segerB',
+    'gerhanaA', 'langitA', 'langitB', 'kalaA', 'kalaB',
   ];
 
   const ikonCache = {};
@@ -114,7 +159,7 @@ const Jurnal = (() => {
     if (!ikonCache[entri.id]) {
       let src = null;
       if (typeof SpritesHD !== 'undefined') {
-        if (['buto', 'nakhoda', 'penjaga', 'durgasana', 'naga'].includes(entri.id)) src = SpritesHD.getBoss(entri.id, 'jalan', 0);
+        if (['buto', 'nakhoda', 'penjaga', 'durgasana', 'naga', 'rangda', 'ombak', 'kala'].includes(entri.id)) src = SpritesHD.getBoss(entri.id, 'jalan', 0);
         else if (entri.id === 'jonggrang') src = SpritesHD.getChar('jonggrang', 'down', 0);
         else src = SpritesHD.getEnemy(entri.id, 'santai', 0, 'down');
       }
@@ -189,18 +234,24 @@ const Jurnal = (() => {
     if (S.quest >= 26) buka('durgasana');
     if (S.quest >= 29) buka('silumanIkan');
     if (S.quest >= 32) buka('naga');
+    if (S.quest >= 36) buka('celuluk');
+    if (S.quest >= 38) buka('rangda');
+    if (S.quest >= 41) buka('bajangLaut');
+    if (S.quest >= 44) buka('ombak');
+    if (S.quest >= 47) buka('bayangKala');
+    if (S.quest >= 50) buka('kala');
   }
 
   function hitungPersen(S) {
     sinkronPustaka(S);
     const peta = Object.keys(S.kunjung || {}).length;
     const peti = PETI_IDS.filter(id => S.peti && S.peti[id]).length;
-    const side = [S.kantong === 2, S.golok >= 2, S.asah, S.jamuAkar, S.gunungan, S.ulosBerkah].filter(Boolean).length;
+    const side = [S.kantong === 2, S.golok >= 2, S.asah, S.jamuAkar, S.gunungan, S.ulosBerkah, S.kambojaBerkah, S.songketBerkah].filter(Boolean).length;
     const istimewa = [S.tasMaks >= 12, S.jimat, S.terompah, S.rompi].filter(Boolean).length;
     const pustaka = PUSTAKA.filter(p => S.pustaka && S.pustaka[p.id] && S.pustaka[p.id].temu).length;
-    const utama = Math.min(33, S.quest || 0);
+    const utama = Math.min(51, S.quest || 0);
     const total = utama + peta + peti + side * 3 + istimewa * 2 + pustaka;
-    const maks = 33 + 15 + PETI_IDS.length + 18 + 8 + PUSTAKA.length;
+    const maks = 51 + 24 + PETI_IDS.length + 24 + 8 + PUSTAKA.length;
     return { persen: Math.min(100, Math.round(total / maks * 100)), peta, peti, petiMaks: PETI_IDS.length, side, istimewa, pustaka };
   }
 
@@ -232,6 +283,8 @@ const Jurnal = (() => {
           { nama: 'Tiga Bunga Edelweis', lokasi: 'Argasari & Lereng Gunung', selesai: S.jamuAkar, status: S.jamuAkar ? 'Selesai (+1 Melati)' : `${S.edelweis || 0}/3 edelweis dipetik` },
           { nama: 'Tiga Wayang Ki Dalang', lokasi: 'Kotaraja, Pelataran & Istana', selesai: S.gunungan, status: S.gunungan ? 'Selesai (+1 Kekuatan Golok)' : `${S.wayang || 0}/3 wayang ditemukan` },
           { nama: 'Tiga Benang Ulos Kak Tiur', lokasi: 'Danau Toba, Hulu Pinus & Gua Dasar', selesai: S.ulosBerkah, status: S.ulosBerkah ? 'Selesai (+1 Melati)' : `${S.benang || 0}/3 benang ulos ditemukan` },
+          { nama: 'Tiga Bunga Kamboja Ni Luh', lokasi: 'Girah, Setra Beringin & Pura', selesai: S.kambojaBerkah, status: S.kambojaBerkah ? 'Selesai (+1 Melati)' : `${S.kamboja || 0}/3 bunga kamboja dipetik` },
+          { nama: 'Tiga Kain Songket Inaq Sari', lokasi: 'Desa Sade, Bukit Merese & Pantai Seger', selesai: S.songketBerkah, status: S.songketBerkah ? 'Selesai (+1 Kekuatan Golok)' : `${S.songket || 0}/3 kain songket ditemukan` },
         ];
         const barang = [
           ['Tas Anyaman Besar', S.tasMaks >= 12],
@@ -243,7 +296,7 @@ const Jurnal = (() => {
           <div class="jCard">
             <div class="jBarHead"><strong>Kemajuan Petualangan</strong><span>${p.persen}%</span></div>
             <div class="jBar"><div style="width:${p.persen}%"></div></div>
-            <p class="jStat">Peta: ${p.peta}/15 · Peti: ${p.peti}/${p.petiMaks} · Misi Sampingan: ${p.side}/6 · Pusaka Toko: ${p.istimewa}/4</p>
+            <p class="jStat">Peta: ${p.peta}/24 · Peti: ${p.peti}/${p.petiMaks} · Misi Sampingan: ${p.side}/8 · Pusaka Toko: ${p.istimewa}/4</p>
           </div>
           <div class="jCard">
             <h3>Misi Utama (${Simpanan.bab(S.quest)})</h3>
@@ -283,8 +336,8 @@ const Jurnal = (() => {
           return `<div class="jBest"><img src="${getIkon(e)}" alt=""><div><strong>${e.nama}</strong><small>${e.jenis} · ${e.asal}${st.kalah ? ` · Dikalahkan ${st.kalah}×` : ''}</small><p>${e.ket}</p><p class="jTip">Taktik: ${e.taktik}</p></div></div>`;
         }).join('')}</div>`;
       } else {
-        const rushBuka = S.quest >= 27;
-        const rekorBos = S.rekorBos || {}, rekorRush = S.rekorRush || null;
+        const rushBuka = S.quest >= 27, rush8Buka = S.quest >= 51;
+        const rekorBos = S.rekorBos || {}, rekorRush = S.rekorRush || null, rekorRush8 = S.rekorRush8 || null;
         isi = `
           <div class="jCard">
             <h3>Tantangan Ulang Para Penjaga</h3>
@@ -295,10 +348,16 @@ const Jurnal = (() => {
             }).join('')}</div>
           </div>
           <div class="jCard">
-            <h3>Ujian Empat Penjaga (Boss Rush)</h3>
-            <p class="jStat">${rushBuka ? 'Hadapi keempat bos secara beruntun untuk mencatat rekor waktu terbaik!' : 'Tamatkan keempat bab cerita utama untuk membuka Ujian Empat Penjaga.'}</p>
+            <h3>Ujian Empat Penjaga (Bagian Satu)</h3>
+            <p class="jStat">${rushBuka ? 'Hadapi empat bos Bagian Satu secara beruntun untuk mencatat rekor waktu terbaik!' : 'Selesaikan Bab 1–4 untuk membuka Ujian Empat Penjaga.'}</p>
             ${rekorRush ? `<p class="jMain">Rekor Terbaik: ${fmtWaktu(rekorRush.waktu)}${rekorRush.tanpaLuka ? ' · ★ Tanpa Terluka!' : ''}</p>` : ''}
-            <div style="margin-top:8px"><button data-rush="1"${rushBuka ? '' : ' disabled'}>${rushBuka ? 'Mulai Ujian Empat Penjaga' : 'Belum Terbuka'}</button></div>
+            <div style="margin-top:8px"><button data-rush="4"${rushBuka ? '' : ' disabled'}>${rushBuka ? 'Mulai Ujian Empat Penjaga' : 'Belum Terbuka'}</button></div>
+          </div>
+          <div class="jCard">
+            <h3>Ujian Delapan Penjaga (Seluruh Nusantara)</h3>
+            <p class="jStat">${rush8Buka ? 'Hadapi kedelapan bos dari Bab 1 hingga Bab 8 secara beruntun untuk gelar pendekar sejati!' : 'Tamatkan seluruh 8 bab cerita utama untuk membuka Ujian Delapan Penjaga.'}</p>
+            ${rekorRush8 ? `<p class="jMain">Rekor Terbaik: ${fmtWaktu(rekorRush8.waktu)}${rekorRush8.tanpaLuka ? ' · ★ Tanpa Terluka!' : ''}</p>` : ''}
+            <div style="margin-top:8px"><button data-rush="8"${rush8Buka ? '' : ' disabled'}>${rush8Buka ? 'Mulai Ujian Delapan Penjaga' : 'Belum Terbuka'}</button></div>
           </div>`;
       }
 
@@ -339,7 +398,7 @@ const Jurnal = (() => {
       if (b.dataset.jtutup) return tutup();
       if (b.dataset.jtab) { tab = b.dataset.jtab; gambar(); return; }
       if (b.dataset.bos) { tutup(); api.mulaiArena(b.dataset.bos, false); return; }
-      if (b.dataset.rush) { tutup(); api.mulaiArena('buto', true); return; }
+      if (b.dataset.rush) { tutup(); api.mulaiArena('buto', Number(b.dataset.rush) || 4); return; }
     });
 
     return { buka, tutup, tombol, aktif: () => aktif, gambarMini: gambarMiniCanvas, sinkronPustaka, BOS_ARENA, fmtWaktu };

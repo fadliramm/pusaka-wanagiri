@@ -35,16 +35,20 @@ const Layanan = {
     { id: 'argasari', nama: 'Argasari', ket: 'Desa penenun di kaki gunung.', buka: s => s.quest >= 14 },
     { id: 'kotaraja', nama: 'Kotaraja', ket: 'Ibu kota kerajaan.', buka: s => s.quest >= 21 },
     { id: 'toba', nama: 'Danau Toba (Perahu)', ket: 'Desa tepi danau di Sumatra Utara — menyeberang dengan perahu.', buka: s => s.bab5 || s.quest >= 28 },
+    { id: 'girah', nama: 'Desa Girah (Perahu)', ket: 'Desa sunyi di timur Jawa & Bali — mencari Cahaya Welas.', buka: s => s.quest >= 33 },
+    { id: 'sade', nama: 'Desa Sade, Lombok (Perahu)', ket: 'Desa Sasak di cakrawala timur — mencari Cahaya Fajar.', buka: s => s.quest >= 39 },
+    { id: 'gerhana', nama: 'Wanagiri dalam Gerhana', ket: 'Matahari ditelan Batara Kala! Semua sahabat berkumpul di Wanagiri.', buka: s => s.quest >= 45 && s.quest < 51 },
   ],
   pedati(s, disini) {
     const ke = Layanan.TUJUAN.filter(t => t.id !== disini && t.buka(s));
-    const perahu = disini === 'toba';
+    const perahu = ['toba', 'girah', 'sade'].includes(disini);
     if (!ke.length) return { lines: ['Pedatiku siap jalan kapan saja. Sayangnya belum ada tujuan untukmu sekarang.'] };
+    const judul = disini === 'toba' ? 'Perahu Solu Pak Sitorus' : disini === 'girah' ? 'Perahu Pak Ketut' : disini === 'sade' ? 'Perahu Cadik Pak Lalu' : 'Pedati & Perahu Pak Kusir';
     return {
-      lines: [perahu ? 'Mau menyeberang ke mana, Jaka? Perahu soluku siap berlayar!' : 'Mau diantar ke mana, Jaka? Untukmu, gratis!'],
+      lines: [perahu ? 'Mau menyeberang ke mana, Jaka? Perahuku siap berlayar!' : 'Mau diantar ke mana, Jaka? Untukmu, gratis!'],
       senyap: true,
       after(api) {
-        api.tas.tanya(perahu ? 'Perahu Solu Pak Sitorus' : 'Pedati & Perahu Pak Kusir', [...ke.map(t => ({ nama: t.nama, ket: t.ket, lakukan() { api.pindah(t.id); } })), { nama: 'Tidak jadi', ket: 'Tetap di sini.' }]);
+        api.tas.tanya(judul, [...ke.map(t => ({ nama: t.nama, ket: t.ket, lakukan() { api.pindah(t.id); } })), { nama: 'Tidak jadi', ket: 'Tetap di sini.' }]);
       },
     };
   },
@@ -118,7 +122,7 @@ function buatTas(api) {
         const s = S.tas[i];
         return `<button class="slot${i === pilih ? ' aktif' : ''}" data-i="${i}" aria-label="${s ? BARANG[s.id].nama : 'Kosong'}">${s ? gambar(s.id) + `<b>${s.n}</b>${s.id === S.cepat ? '<i>Q</i>' : ''}` : ''}</button>`;
       }).join('');
-      const alat = [S.golok && ((S.golok > 1 ? 'Golok Pamor' : 'Golok Wesi') + (S.asah ? ' bermutiara' : '') + (S.gunungan ? ' berkah gunungan' : '')), S.bekal && 'Tiga bekal Timun Mas', S.kantong === 1 && 'Kantong uang Pak Tani', S.quest === 7 && 'Keris pusaka', S.lentera && 'Lentera Ibu', S.quest < 26 && S.batu2 && 'Batu Pamor Samudra', S.torak && !S.kain && 'Torak Dayang Sumbi', S.kain && 'Kain Fajar', S.quest < 26 && S.batu3 && 'Batu Pamor Gunung', S.quest === 26 && 'Tiga batu pamor', S.quest === 25 && 'Mantra Jonggrang', S.rompi && 'Rompi wulung', S.wayang > 0 && !S.gunungan && `${S.wayang} wayang kulit`, S.terompah && 'Terompah gunung', S.jimat && 'Jimat kerang', S.edelweis > 0 && !S.jamuAkar && `${S.edelweis} edelweis`, S.mutiara > 0 && !S.asah && `${S.mutiara} mutiara`, S.sisik > 0 && S.quest < 32 && `${S.sisik} sisik emas`, S.benang > 0 && !S.ulosBerkah && `${S.benang} benang ulos`, S.cahayaJanji && 'Cahaya Janji'].filter(Boolean);
+      const alat = [S.golok && ((S.golok > 1 ? 'Golok Pamor' : 'Golok Wesi') + (S.asah ? ' bermutiara' : '') + (S.gunungan ? ' berkah gunungan' : '') + (S.songketBerkah ? ' balut songket' : '')), S.bekal && 'Tiga bekal Timun Mas', S.kantong === 1 && 'Kantong uang Pak Tani', S.quest === 7 && 'Keris pusaka', S.lentera && 'Lentera Ibu', S.quest < 26 && S.batu2 && 'Batu Pamor Samudra', S.torak && !S.kain && 'Torak Dayang Sumbi', S.kain && 'Kain Fajar', S.quest < 26 && S.batu3 && 'Batu Pamor Gunung', S.quest === 26 && 'Tiga batu pamor', S.quest === 25 && 'Mantra Jonggrang', S.rompi && 'Rompi wulung', S.wayang > 0 && !S.gunungan && `${S.wayang} wayang kulit`, S.terompah && 'Terompah gunung', S.jimat && 'Jimat kerang', S.edelweis > 0 && !S.jamuAkar && `${S.edelweis} edelweis`, S.mutiara > 0 && !S.asah && `${S.mutiara} mutiara`, S.sisik > 0 && S.quest < 32 && `${S.sisik} sisik emas`, S.benang > 0 && !S.ulosBerkah && `${S.benang} benang ulos`, S.cahayaJanji && 'Cahaya Janji', S.penawar > 0 && S.quest < 38 && `${S.penawar} bahan penawar`, S.kamboja > 0 && !S.kambojaBerkah && `${S.kamboja} kamboja`, S.cahayaWelas && 'Cahaya Welas', S.tandaDamai > 0 && S.quest < 44 && `${S.tandaDamai} tanda damai`, S.songket > 0 && !S.songketBerkah && `${S.songket} songket`, S.cahayaFajar && 'Cahaya Fajar'].filter(Boolean);
       isi = `<header><h2>Tas Jaka</h2>${koin}</header><div class="kisi">${slot}</div>
         <div class="rincian"><strong>${b ? b.nama : 'Tempat kosong'}</strong><p>${b ? b.ket : 'Beli makanan di pedagang, petik pisang, atau buka peti.'}</p></div>
         <div class="tombol"><button data-a="pakai"${b ? '' : ' disabled'}>Pakai (E)</button><button data-a="cepat"${b ? '' : ' disabled'}>Pasang di tombol Q</button><button data-a="tutup">Tutup (I)</button></div>

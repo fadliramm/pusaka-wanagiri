@@ -125,6 +125,21 @@ const Sprites = (() => {
     poltak: character({ head: 'iket', colors: { h: '#6b3b24', H: '#b8322a', t: '#f0e6d2', c: '#8a5d3b', C: '#613f26', b: '#d9a657', k: '#2c3d4f', K: '#1c2936' } }),
     pelautToba: character({ head: 'caping', colors: { h: '#2a1c18', c: '#356a8a', C: '#224961', b: '#f0e6d2', k: '#2c3642', K: '#1c232b' } }),
     tiur: character({ head: 'sanggul', colors: { h: '#221a1e', H: '#b8322a', t: '#f0e6d2', c: '#b8322a', C: '#87221d', b: '#f0e6d2', k: '#222633', K: '#141721', s: '#dba676', S: '#ba8456' } }),
+    // Bab 6: Malam Leyak (Girah / Bali)
+    ratna: character({ head: 'sanggul', colors: { h: '#201822', H: '#f2c55c', t: '#f2c55c', c: '#e8d8c0', C: '#c4b092', b: '#b83a32', k: '#5b2b6e', K: '#3b1b4a', s: '#e0ab7d', S: '#ba8456' } }),
+    made: character({ head: 'iket', colors: { h: '#f0e8d8', H: '#d9cfc0', t: '#e3b34f', c: '#ede6d8', C: '#c4bca8', b: '#e3b34f', k: '#2a262c', K: '#19161b', s: '#bd8356', S: '#9c663f' } }),
+    niluh: character({ head: 'sanggul', colors: { h: '#261a1e', H: '#fff6dd', t: '#f2c55c', c: '#d97a38', C: '#a85722', b: '#f2c55c', k: '#7d2a3b', K: '#541a27', s: '#dba676', S: '#ba8456' } }),
+    komang: character({ head: 'iket', colors: { h: '#ede6d8', H: '#c9a65a', t: '#c9a65a', c: '#7a4534', C: '#542c20', b: '#e3b34f', k: '#2f2d38', K: '#1d1c24' } }),
+    pelautBali: character({ head: 'caping', colors: { h: '#2a1c18', c: '#486e8a', C: '#2f4c63', b: '#f0e6d2', k: '#2d2830', K: '#1c1920' } }),
+    barong: character({ head: 'iket', colors: { h: '#c8322b', H: '#ffd766', t: '#ffd766', c: '#f2ead8', C: '#d4c8ae', b: '#ffd766', k: '#b8322a', K: '#7d1e19', s: '#b8322a', S: '#7d1e19', e: '#ffe98a' } }),
+    // Bab 7: Putri Fajar (Lombok - Sasak)
+    mandalika: character({ head: 'sanggul', colors: { h: '#1f1620', H: '#ffd766', t: '#ffd766', c: '#f5d2c8', C: '#d4a398', b: '#ffd766', k: '#3a9eb0', K: '#236e7d', s: '#e6b285', S: '#bf875a' } }),
+    pangeranBima: character({ head: 'iket', colors: { h: '#8f242e', H: '#ffd766', t: '#ffd766', c: '#a82b34', C: '#751b22', b: '#ffd766', k: '#2b2430', K: '#18141c' } }),
+    pangeranRinjani: character({ head: 'iket', colors: { h: '#285e75', H: '#ffd766', t: '#ffd766', c: '#347d96', C: '#225669', b: '#ffd766', k: '#242b33', K: '#151a20' } }),
+    pangeranSela: character({ head: 'iket', colors: { h: '#4a6b35', H: '#ffd766', t: '#ffd766', c: '#5c8742', C: '#3d5e2b', b: '#ffd766', k: '#2d2924', K: '#1b1815' } }),
+    inaqSari: character({ head: 'sanggul', colors: { h: '#261a1c', H: '#c8372d', t: '#f2c55c', c: '#c8372d', C: '#8f231d', b: '#f2c55c', k: '#2a222b', K: '#18141a' } }),
+    amaqLalu: character({ head: 'iket', colors: { h: '#593b24', H: '#d9a657', t: '#d9a657', c: '#8c603e', C: '#634229', b: '#f0e6d2', k: '#2c3038', K: '#1b1e24' } }),
+    pelautLombok: character({ head: 'caping', colors: { h: '#2a1c18', c: '#388a96', C: '#24606b', b: '#f0e6d2', k: '#302b24', K: '#1d1a15' } }),
   };
 
   // ---------- ALAT GAMBAR ----------
@@ -832,6 +847,217 @@ const Sprites = (() => {
   });
   const naga = { jalan: [nagaGambar(0, 'jalan'), nagaGambar(1, 'jalan')], raung: nagaGambar(0, 'raung'), lemas: nagaGambar(0, 'lemas') };
 
+  // ---------- BAB 6: MALAM LEYAK (2D PIKSEL) ----------
+  const rumahBali = make(74, 62, g => {
+    rect(g, 8, 52, 58, 10, '#7a7570'); rect(g, 8, 52, 58, 2, '#a39d94');
+    rect(g, 12, 30, 50, 22, '#b86144'); for (let y = 34; y < 52; y += 5) rect(g, 12, y, 50, 1, '#8c442f');
+    rect(g, 30, 34, 14, 18, '#5a321e'); rect(g, 32, 36, 10, 16, '#8a522e'); rect(g, 36, 36, 2, 16, '#d9a657');
+    rect(g, 16, 36, 9, 8, '#3a2117'); rect(g, 17, 37, 7, 6, '#ffd766');
+    rect(g, 49, 36, 9, 8, '#3a2117'); rect(g, 50, 37, 7, 6, '#ffd766');
+    for (let y = 0; y < 28; y++) {
+      const w = Math.min(72, 18 + Math.round(y * 2.1));
+      rect(g, 37 - (w >> 1), 4 + y, w, 1, y % 4 === 0 ? '#242026' : '#3a343d');
+    }
+    rect(g, 34, 0, 6, 5, '#e3b34f');
+  });
+  const candiBentar = kiri => make(34, 64, g => {
+    for (let y = 0; y < 64; y++) {
+      const w = Math.max(8, Math.round(10 + y * 0.36));
+      const x = kiri ? 34 - w : 0;
+      rect(g, x, y, w, 1, y % 6 === 0 ? '#8c4637' : '#b86448');
+      if (y % 10 === 2) rect(g, x, y, w, 2, '#d9a657');
+    }
+    rect(g, kiri ? 26 : 0, 0, 8, 64, '#7d3a2c');
+  });
+  const candiBentarKiri = candiBentar(true), candiBentarKanan = candiBentar(false);
+  const meru = make(46, 76, g => {
+    rect(g, 8, 62, 30, 14, '#7d7873'); rect(g, 12, 48, 22, 14, '#b86144'); rect(g, 18, 52, 10, 10, '#2b1a17');
+    for (const [y, w, h] of [[38, 44, 12], [26, 36, 12], [15, 28, 11], [6, 20, 9]]) {
+      for (let j = 0; j < h; j++) { const ww = Math.max(6, Math.round(w * (j + 3) / (h + 2))); rect(g, 23 - (ww >> 1), y + j, ww, 1, j % 3 === 0 ? '#242026' : '#3b3540'); }
+      rect(g, 23 - (w >> 1) + 2, y + h - 1, w - 4, 1, '#e3b34f');
+    }
+    rect(g, 22, 1, 2, 6, '#ffd766');
+  });
+  const baleKulkul = make(38, 60, g => {
+    rect(g, 6, 42, 26, 18, '#b86144'); rect(g, 6, 42, 26, 2, '#e3b34f');
+    for (const x of [9, 26]) rect(g, x, 20, 3, 22, '#6b3e26');
+    rect(g, 16, 24, 6, 14, '#8a522e'); rect(g, 18, 26, 2, 10, '#3a2117'); // kentongan kayu
+    for (let y = 0; y < 18; y++) { const w = 10 + Math.round(y * 1.5); rect(g, 19 - (w >> 1), 3 + y, w, 1, y % 3 === 0 ? '#262229' : '#3f3845'); }
+    rect(g, 18, 0, 2, 4, '#ffd766');
+  });
+  const penjor = make(26, 62, g => {
+    rect(g, 10, 14, 3, 48, '#b89452'); rect(g, 11, 8, 5, 7, '#d9b566'); rect(g, 15, 4, 7, 5, '#e8ca7a');
+    for (let y = 12; y < 44; y += 6) rect(g, 13, y, 7, 3, y % 12 ? '#f7efe0' : '#f2c55c');
+    rect(g, 6, 54, 11, 8, '#7a7570');
+  });
+  const lenteraBaliGambar = nyala => make(18, 28, g => {
+    rect(g, 5, 18, 8, 10, '#78736e'); rect(g, 3, 25, 12, 3, '#57524e');
+    rect(g, 4, 8, 10, 10, '#5a5552');
+    rect(g, 6, 10, 6, 6, nyala ? '#ffe08a' : '#262129');
+    if (nyala) rect(g, 7, 11, 4, 4, '#fffaf0');
+    rect(g, 2, 5, 14, 3, '#6b6661'); rect(g, 6, 2, 6, 3, '#8a847d');
+  });
+  const lenteraBaliMati = lenteraBaliGambar(false), lenteraBaliNyala = lenteraBaliGambar(true);
+  const penawar = ada => make(16, 16, g => {
+    if (!ada) { rect(g, 5, 12, 6, 2, '#5a504a'); return; }
+    disc(g, 8, 9, 5, 5, '#59b86c'); disc(g, 8, 8, 3, 3, '#a8f29e'); rect(g, 7, 2, 2, 4, '#e3b34f');
+  });
+  const kamboja = ada => make(16, 16, g => {
+    if (!ada) { rect(g, 5, 12, 6, 2, '#5e564a'); return; }
+    disc(g, 8, 8, 5, 5, '#fffaf0'); disc(g, 8, 8, 2, 2, '#f2c55c');
+  });
+  const celuluk = [0, 1].map(f => make(20, 24, g => {
+    const y = f ? -2 : 0;
+    rect(g, 5, 12 + y, 10, 10, '#2a2230'); rect(g, 6, 14 + y, 8, 3, '#f0e6d2');
+    disc(g, 10, 8 + y, 7, 6, '#e6dcc8'); rect(g, 4, 2 + y, 12, 3, '#261e2b');
+    rect(g, 6, 7 + y, 3, 3, '#ff5a6e'); rect(g, 11, 7 + y, 3, 3, '#ff5a6e');
+    rect(g, 7, 11 + y, 6, 2, '#2b1a17');
+  }));
+  const rangdaGambar = (f, state) => make(64, 66, g => {
+    const lemas = state === 'lemas', raung = state === 'raung', dy = lemas ? 8 : f ? -2 : 0;
+    // Kain putih & poleng berkibar
+    for (let y = 0; y < 30; y++) { const w = 26 + Math.round(y * 0.7); rect(g, 32 - (w >> 1), 32 + y + dy, w, 1, y % 4 < 2 ? '#e8e0d2' : '#2a2430'); }
+    // Rambut putih panjang megah
+    rect(g, 10, 14 + dy, 12, 34, '#e6e0d4'); rect(g, 42, 14 + dy, 12, 34, '#e6e0d4');
+    // Mahkota emas
+    rect(g, 20, 4 + dy, 24, 9, '#d9a657'); rect(g, 26, 0 + dy, 12, 6, '#ffd766');
+    // Topeng Rangda berwibawa
+    disc(g, 32, 20 + dy, 13, 11, '#b8322a'); disc(g, 32, 19 + dy, 10, 8, '#d9483b');
+    if (lemas) { rect(g, 24, 18 + dy, 5, 2, OUTLINE); rect(g, 35, 18 + dy, 5, 2, OUTLINE); }
+    else { rect(g, 24, 16 + dy, 5, 4, '#ffe98a'); rect(g, 35, 16 + dy, 5, 4, '#ffe98a'); }
+    rect(g, 26, 25 + dy, 12, 4, '#fffaf0');
+    if (raung) rect(g, 28, 28 + dy, 8, 9, '#c8322b');
+  });
+  const rangda = { jalan: [rangdaGambar(0, 'jalan'), rangdaGambar(1, 'jalan')], raung: rangdaGambar(0, 'raung'), lemas: rangdaGambar(0, 'lemas') };
+
+  // ---------- BAB 7: PUTRI FAJAR (2D PIKSEL) ----------
+  const rumahSasak = make(74, 64, g => {
+    rect(g, 8, 54, 58, 10, '#8a7a64');
+    rect(g, 14, 38, 46, 18, '#a67b4f'); for (let x = 16; x < 58; x += 5) rect(g, x, 38, 1, 18, '#7a5736');
+    rect(g, 31, 42, 12, 14, '#4a2b17'); rect(g, 33, 44, 8, 12, '#7d4a2b');
+    // Atap alang-alang tinggi mengerucut khas Bale Tani Sasak
+    for (let y = 0; y < 40; y++) {
+      const w = Math.min(72, 10 + Math.round(Math.pow(y / 39, 0.85) * 64));
+      rect(g, 37 - (w >> 1), 3 + y, w, 1, y % 4 === 0 ? '#8c6d38' : y % 2 ? '#b89452' : '#c9a661');
+    }
+    rect(g, 35, 0, 4, 4, '#6b4d24');
+  });
+  const lumbungSasak = make(52, 62, g => {
+    for (const x of [11, 37]) rect(g, x, 42, 4, 20, '#6b4226');
+    rect(g, 10, 40, 32, 5, '#8a5a36');
+    // Atap lengkung kubah tinggi khas Lumbung Sasak
+    for (let y = 0; y < 38; y++) {
+      const w = Math.round(Math.sin(Math.min(1, y / 30) * Math.PI * 0.65) * 44) + 6;
+      rect(g, 26 - (w >> 1), 3 + y, w, 1, y % 4 === 0 ? '#8c6d38' : '#bf9b58');
+    }
+    rect(g, 21, 22, 10, 12, '#3a2117'); rect(g, 23, 24, 6, 8, '#7d4a2b');
+  });
+  const perahuCadik = make(62, 26, g => {
+    rect(g, 6, 12, 50, 8, '#e8e0d0'); rect(g, 10, 18, 42, 4, '#3a8ea6');
+    rect(g, 2, 10, 8, 6, '#c8372d'); rect(g, 52, 10, 8, 6, '#c8372d');
+    // Cadik bambu kiri-kanan
+    rect(g, 12, 4, 38, 2, '#b89452'); rect(g, 16, 6, 2, 8, '#8a6634'); rect(g, 44, 6, 2, 8, '#8a6634');
+    rect(g, 14, 22, 34, 2, '#b89452');
+  });
+  const batuKarang = make(32, 26, g => {
+    disc(g, 16, 16, 14, 9, '#5e6b73'); disc(g, 13, 12, 10, 7, '#7d8c94'); disc(g, 20, 14, 8, 6, '#48545c');
+    rect(g, 8, 20, 16, 3, '#3b7d70');
+  });
+  const alatTenun = make(36, 28, g => {
+    for (const x of [4, 30]) rect(g, x, 6, 3, 22, '#6b4226');
+    rect(g, 4, 8, 29, 3, '#8a5a36'); rect(g, 4, 22, 29, 3, '#8a5a36');
+    rect(g, 9, 11, 18, 11, '#c8372d'); rect(g, 9, 14, 18, 2, '#ffd766'); rect(g, 9, 18, 18, 2, '#2a222b');
+  });
+  const tandaDamai = ada => make(16, 16, g => {
+    if (!ada) { disc(g, 8, 12, 4, 2, '#7a7568'); return; }
+    disc(g, 8, 8, 6, 6, '#3a9eb0'); disc(g, 8, 8, 4, 4, '#ffd766'); rect(g, 7, 5, 2, 6, '#fffaf0');
+  });
+  const songket = ada => make(16, 16, g => {
+    if (!ada) { rect(g, 4, 12, 8, 2, '#5c4b42'); return; }
+    rect(g, 3, 4, 10, 9, '#c8372d'); rect(g, 3, 6, 10, 2, '#ffd766'); rect(g, 3, 10, 10, 2, '#f7efe0');
+  });
+  const bajangLaut = [0, 1].map(f => make(20, 24, g => {
+    const y = f ? -2 : 0;
+    disc(g, 10, 14 + y, 8, 7, '#2d7d8a'); disc(g, 10, 12 + y, 6, 6, '#5cc9d6');
+    rect(g, 6, 3 + y, 8, 5, '#e8fafa');
+    rect(g, 6, 9 + y, 2, 2, '#ffd766'); rect(g, 12, 9 + y, 2, 2, '#ffd766');
+  }));
+  const ombakGambar = (f, state) => make(66, 66, g => {
+    const lemas = state === 'lemas', raung = state === 'raung', dy = lemas ? 10 : f ? -2 : 0;
+    // Gelombang laut berbentuk panglima berbaju zirah karang & ombak
+    disc(g, 33, 44 + dy, 26, 16, '#1f6e80'); disc(g, 33, 42 + dy, 22, 12, '#3ba6b8');
+    rect(g, 18, 20 + dy, 30, 24, '#2a8599'); rect(g, 22, 22 + dy, 22, 18, '#6fe6f5');
+    // Mahkota karang & trisula air
+    rect(g, 20, 6 + dy, 26, 8, '#f2c55c'); rect(g, 24, 2 + dy, 4, 6, '#ffe98a'); rect(g, 38, 2 + dy, 4, 6, '#ffe98a');
+    disc(g, 33, 18 + dy, 12, 10, '#2c7e91');
+    if (lemas) { rect(g, 25, 17 + dy, 5, 2, OUTLINE); rect(g, 36, 17 + dy, 5, 2, OUTLINE); }
+    else { rect(g, 25, 15 + dy, 4, 4, '#ffe98a'); rect(g, 37, 15 + dy, 4, 4, '#ffe98a'); }
+    if (raung) rect(g, 10, 32 + dy, 46, 6, '#d9ffff');
+  });
+  const ombak = { jalan: [ombakGambar(0, 'jalan'), ombakGambar(1, 'jalan')], raung: ombakGambar(0, 'raung'), lemas: ombakGambar(0, 'lemas') };
+
+  // ---------- BAB 8: MATAHARI DITELAN (2D PIKSEL) ----------
+  const lesung = make(56, 22, g => {
+    rect(g, 4, 8, 48, 12, '#7d4a2b'); rect(g, 6, 8, 44, 3, '#a86e42');
+    rect(g, 10, 10, 36, 5, '#4a2a18');
+    for (const x of [16, 28, 40]) rect(g, x, 0, 2, 13, '#c99552'); // alu penumbuk
+  });
+  const gongBesar = make(42, 46, g => {
+    rect(g, 4, 4, 4, 42, '#6b3a22'); rect(g, 34, 4, 4, 42, '#6b3a22');
+    rect(g, 2, 2, 38, 6, '#8f2924'); rect(g, 4, 3, 34, 2, '#ffd766');
+    disc(g, 21, 25, 13, 13, '#b88224'); disc(g, 21, 25, 10, 10, '#e3b34f'); disc(g, 21, 25, 4, 4, '#fff0b0');
+  });
+  const gerbangKala = make(88, 72, g => {
+    rect(g, 4, 8, 80, 64, '#474352'); rect(g, 8, 12, 72, 60, '#5a5466');
+    rect(g, 24, 34, 40, 38, '#161221');
+    // Ukiran kepala Kala emas di ambang atas
+    disc(g, 44, 20, 20, 12, '#3d374a'); disc(g, 44, 19, 16, 9, '#d9a657');
+    rect(g, 34, 15, 5, 5, '#ff5a3c'); rect(g, 49, 15, 5, 5, '#ff5a3c');
+    rect(g, 36, 24, 16, 4, '#fffaf0');
+  });
+  const tanggaBatu = make(48, 34, g => {
+    for (let i = 0; i < 4; i++) {
+      rect(g, 2 + i * 2, i * 8, 44 - i * 4, 8, i % 2 ? '#6e7282' : '#858a9c');
+      rect(g, 2 + i * 2, i * 8, 44 - i * 4, 2, '#c4c9d9');
+    }
+    rect(g, 2, 0, 4, 34, '#d9a657'); rect(g, 42, 0, 4, 34, '#d9a657');
+  });
+  const awan = make(54, 24, g => {
+    disc(g, 16, 15, 12, 7, '#5a6380'); disc(g, 36, 15, 13, 7, '#5a6380'); disc(g, 26, 11, 14, 9, '#7a84a3');
+    disc(g, 25, 9, 10, 6, '#b0b8d4');
+  });
+  const lenteraKalaGambar = nyala => make(18, 28, g => {
+    rect(g, 5, 18, 8, 10, '#4f4c5c'); rect(g, 3, 25, 12, 3, '#32303d');
+    rect(g, 4, 7, 10, 11, '#d9a657');
+    rect(g, 6, 9, 6, 7, nyala ? '#ffe88a' : '#1b1826');
+    if (nyala) rect(g, 7, 10, 4, 5, '#ffffff');
+    rect(g, 3, 4, 12, 3, '#ffd766');
+  });
+  const lenteraKalaMati = lenteraKalaGambar(false), lenteraKalaNyala = lenteraKalaGambar(true);
+  const bayangKala = [0, 1].map(f => make(22, 24, g => {
+    const y = f ? -2 : 0;
+    disc(g, 11, 13 + y, 8, 8, '#1e182e'); disc(g, 11, 11 + y, 6, 6, '#362a52');
+    rect(g, 6, 4 + y, 10, 3, '#f2c55c');
+    rect(g, 6, 9 + y, 3, 3, '#ffe08a'); rect(g, 13, 9 + y, 3, 3, '#ffe08a');
+  }));
+  const kalaGambar = (f, state) => make(68, 68, g => {
+    const lemas = state === 'lemas', raung = state === 'raung', dy = lemas ? 8 : f ? -2 : 0;
+    // Cincin gerhana emas di belakang Batara Kala
+    disc(g, 34, 28 + dy, 30, 26, '#f2c55c'); disc(g, 34, 28 + dy, 25, 22, '#141020');
+    // Wajah agung Batara Kala bergaya ukiran candi Nusantara
+    disc(g, 34, 30 + dy, 20, 18, '#3d284f'); disc(g, 34, 29 + dy, 16, 15, '#593b73');
+    // Mahkota emas bertingkat
+    rect(g, 16, 6 + dy, 36, 9, '#d9a657'); rect(g, 24, 1 + dy, 20, 7, '#ffd766');
+    // Mata gerhana
+    if (lemas) { rect(g, 22, 25 + dy, 7, 2, '#ffe08a'); rect(g, 39, 25 + dy, 7, 2, '#ffe08a'); }
+    else { rect(g, 22, 22 + dy, 7, 6, '#ffe98a'); rect(g, 39, 22 + dy, 7, 6, '#ffe98a'); rect(g, 24, 24 + dy, 3, 2, '#b81d18'); rect(g, 41, 24 + dy, 3, 2, '#b81d18'); }
+    // Mulut & taring (terbuka lebar saat raung/menelan matahari)
+    rect(g, 22, 34 + dy, 24, raung ? 12 : 7, '#1a0c1f');
+    if (raung) disc(g, 34, 40 + dy, 6, 5, '#ffd766');
+    rect(g, 24, 34 + dy, 3, 5, '#fffaf0'); rect(g, 41, 34 + dy, 3, 5, '#fffaf0');
+  });
+  const kala = { jalan: [kalaGambar(0, 'jalan'), kalaGambar(1, 'jalan')], raung: kalaGambar(0, 'raung'), lemas: kalaGambar(0, 'lemas') };
+
   // ---------- ISYARAT LAYAR ----------
   const melati = (penuh, emas) => make(11, 11, g => {
     const a = emas ? '#ffd766' : penuh ? '#fffaf0' : '#5b4a4a', b = penuh ? '#d9cfc0' : '#4a3b3b';
@@ -891,12 +1117,18 @@ const Sprites = (() => {
   return {
     warnai, abu, perbaruiJaka,
     naga, silumanIkan, sisikAda: sisik(true), sisikAmbil: sisik(false), benangAda: benang(true), benangAmbil: benang(false), pintuAirTutup, pintuAirBuka,
+    rangda, celuluk, lenteraBaliMati, lenteraBaliNyala, penawarAda: penawar(true), penawarAmbil: penawar(false), kambojaAda: kamboja(true), kambojaAmbil: kamboja(false),
+    ombak, bajangLaut, tandaDamaiAda: tandaDamai(true), tandaDamaiAmbil: tandaDamai(false), songketAda: songket(true), songketAmbil: songket(false),
+    kala, bayangKala, lenteraKalaMati, lenteraKalaNyala,
     durga, wayangAda: wayang(true), wayangAmbil: wayang(false), penjaga, lutung, banaspati, edelweisAda: edelweis(true), edelweisPetik: edelweis(false), tuasMati: tuas(false), tuasNyala: tuas(true), cermin: [cermin(1), cermin(-1)],
     buto, keris, bekal, barang, kepiting, nakhoda, jangkar, kerangBuka: kerang(true), kerangTutup: kerang(false),
     pisangBuah: pisangan(true), pisangKosong: pisangan(false), petiBuka: petiGambar(true), petiTutup: petiGambar(false),
     canvas, rng, flip, chars, ayam, tuyul, leak, melati: melati(true), melatiKosong: melati(false), melatiEmas: melati(true, true), koin, kantong,
     obj: {
       rumahBatak, lumbungBatak, solu, pinusToba, pintuAir: pintuAirTutup, guaDanau, sisik: sisik(true), benang: benang(true),
+      rumahBali, candiBentarKiri, candiBentarKanan, meru, baleKulkul, penjor, lenteraBali: lenteraBaliMati, penawar: penawar(true), kamboja: kamboja(true),
+      rumahSasak, lumbungSasak, perahuCadik, batuKarang, alatTenun, tandaDamai: tandaDamai(true), songket: songket(true),
+      lesung, gongBesar, gerbangKala, tanggaBatu, awan, lenteraKala: lenteraKalaMati,
       rumahMerah: joglo('#a8573a', '#7f3b2a', '#c97a52', 1),
       rumahCokelat: joglo('#8a6242', '#64432d', '#ad8159', 2),
       rumahJerami: joglo('#b99a55', '#8e7138', '#dabd78', 3),

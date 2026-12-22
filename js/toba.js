@@ -110,7 +110,7 @@ const Toba = (() => {
         ],
         after() { s.quest = 33; s.cahayaJanji = true; },
       };
-      return { lines: ['Ladang kami mulai kering lagi. Terima kasih, Jaka. Hari ini aku dan Samosir mau menanam jagung bersama.'] };
+      return { lines: [s.quest === 33 ? 'Ladang kami mulai kering lagi. Terima kasih, Jaka! Pak Sitorus di barat desa bisa menyeberangkanmu menuju Desa Girah untuk mencari Cahaya Welas.' : 'Ladang kami mulai kering lagi. Terima kasih, Jaka. Hari ini aku dan Samosir mau menanam jagung bersama.'] };
     } },
     { id: 'ompung', name: 'Ompung Boru', x: 300, y: 254, dir: 'down', range: 36, bicara: () => ({
       lines: ['Ikan arsik hangat, wedang jahe, bekal lengkap untuk turun ke danau!'], senyap: true,

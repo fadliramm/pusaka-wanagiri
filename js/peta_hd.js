@@ -133,9 +133,9 @@ const PetaHD = (() => {
     g.drawImage(m.gambar, 0, 0, PX, PY);
 
     // Pilih sapuan kuas utama yang paling cocok dengan permukaan tiap wilayah
-    const texUtama = m.dungeon ? (m.id === 'kapal' ? tDirt : tBrick)
-      : (m.id === 'karang' || m.id === 'bakau' || m.id === 'lereng') ? tDirt
-      : (m.id === 'kotaraja') ? tBrick : tGrass;
+    const texUtama = m.dungeon ? (m.id === 'kapal' || m.id === 'seger' ? tDirt : tBrick)
+      : (m.id === 'karang' || m.id === 'bakau' || m.id === 'lereng' || m.id === 'sade' || m.id === 'bukit') ? tDirt
+      : (m.id === 'kotaraja' || m.id === 'jalanlangit') ? tBrick : tGrass;
 
     g.save();
     g.globalCompositeOperation = 'soft-light';

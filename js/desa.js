@@ -130,13 +130,16 @@ const Desa = (() => {
         lines: [
           'Jaka, syukurlah kau datang. Ada kabar dari Kotaraja — arca batu Ki Durgasana retak semalam.',
           'Dari celahnya keluar kabut dingin. Rupanya ulah dukun itu dulu melemahkan segel tua Batara Kala di seberang lautan.',
-          'Kau sadar tidak, Nak? Siang hari makin cepat gelap akhir-akhir ini. Untuk menguatkan segel itu lagi, kita butuh empat cahaya dari penjuru Nusantara.',
-          'Yang pertama bernama Cahaya Janji, tersimpan di tanah Danau Toba di Sumatra Utara. Temui Pak Kusir di barat desa — ia sudah menyiapkan perahu penyeberangan untukmu.',
+          'Kau sadar tidak, Nak? Siang hari makin cepat gelap akhir-akhir ini. Untuk menguatkan segel itu lagi, kita butuh tiga cahaya dari penjuru Nusantara: Cahaya Janji, Cahaya Welas, dan Cahaya Fajar.',
+          'Mulailah dari Cahaya Janji di Danau Toba di Sumatra Utara. Temui Pak Kusir di barat desa — ia sudah menyiapkan perahu penyeberangan untukmu.',
         ],
         after() { s.bab5 = true; },
       };
       if (s.quest === 27 && s.bab5) return { lines: ['Temui Pak Kusir di barat desa untuk menyeberang ke Danau Toba, Nak. Cahaya Janji menunggu di sana.'] };
-      if (s.quest >= 33) return { lines: ['Cahaya Janji sudah bersamamu, Nak! Sinarnya hangat sekali... seakan matahari menahan senja lebih lama.', 'Istirahatlah dulu di Wanagiri sebelum melanjutkan pencarian cahaya berikutnya. Ayah selalu bangga padamu.'] };
+      if (s.quest >= 51) return { lines: ['Matahari pagi menyinari bengkel kita lagi, Nak. Kita hanya pandai besi biasa sekarang, tapi seluruh Nusantara punya pagi berkatmu.', 'Ayo bantu Ayah menempa cangkul untuk Pak Tani, atau jelajahi negeri sesukamu!'] };
+      if (s.quest >= 45) return { lines: ['Ketiga cahaya Nusantara sudah bersamamu, Nak! Langit mulai gelap oleh gerhana — temui Pak Kusir untuk masuk ke Wanagiri dalam Gerhana sekarang juga!'] };
+      if (s.quest >= 39) return { lines: ['Cahaya Janji dan Cahaya Welas sudah di tanganmu! Cahaya terakhir, Cahaya Fajar, menunggumu di Desa Sade, Lombok. Berlayarlah lewat Pak Kusir!'] };
+      if (s.quest >= 33) return { lines: ['Cahaya Janji sudah bersamamu, Nak! Kini berlayarlah ke Desa Girah untuk mencari Cahaya Welas — kabarnya wabah senja sedang melanda desa itu.'] };
       if (s.quest >= 28) return { lines: ['Bagaimana kabar di Danau Toba, Nak? Jaga dirimu baik-baik di seberang sana.'] };
       if (s.quest >= 21) return { lines: ['Jaka! Syukurlah kau selamat. Semalam altar candi dirampok, dan Buto Ijo terluka saat menjaganya.', 'Batu pertama kini di tangan Ki Durgasana. Ia menuju Kotaraja.', 'Pak Kusir bisa mengantarmu ke sana. Hati-hatilah.'] };
       if (s.quest === 14) return { lines: ['Batu Pamor Samudra! Leluhur kita tidak salah mencatat.', 'Batu terakhir ada di gunung. Naiklah pedati ke Argasari, dan hati-hatilah, Nak.'] };
@@ -222,7 +225,7 @@ const Desa = (() => {
   return {
     id: 'desa', nama: 'Desa Wanagiri', T, W, H, PX, PY, solid, walls, objects, npcs, spots, chickens, drawGround, bukaGapura, harta, inap: { x: 424, y: 436, dir: 'down' },
     enemies: [], sparkles: Peta.kilau(petak, 90, r),
-    start: { x: 136, y: 252, dir: 'down' }, desaAsal: 'desa', dari: { hutan: { x: 336, y: 54, dir: 'down' }, karang: { x: 116, y: 306, dir: 'right' }, argasari: { x: 116, y: 306, dir: 'right' }, kotaraja: { x: 116, y: 306, dir: 'right' }, toba: { x: 116, y: 306, dir: 'right' } },
+    start: { x: 136, y: 252, dir: 'down' }, desaAsal: 'desa', dari: { hutan: { x: 336, y: 54, dir: 'down' }, karang: { x: 116, y: 306, dir: 'right' }, argasari: { x: 116, y: 306, dir: 'right' }, kotaraja: { x: 116, y: 306, dir: 'right' }, toba: { x: 116, y: 306, dir: 'right' }, girah: { x: 116, y: 306, dir: 'right' }, sade: { x: 116, y: 306, dir: 'right' }, gerhana: { x: 116, y: 306, dir: 'right' } },
     keluar: p => p.y < 34 ? 'hutan' : null,
     saatMasuk(s) { bertamu = s.quest === 26; buto.atur(bertamu); },
   };
