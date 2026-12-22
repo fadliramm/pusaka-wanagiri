@@ -223,6 +223,15 @@
   function gantiSuara() { bisu = !bisu; terapkanVolume(); if (bisu && typeof SuaraNPC !== 'undefined') SuaraNPC.henti(); refreshHud(); }
   addEventListener('blur', () => { held.clear(); tahanSerang = false; player.tahan = 0; player.siapPamor = false; });
 
+  // Ketukan yang membuka sebuah jendela tidak boleh ikut memencet tombol di jendela itu (di HP, klik baru datang saat jari diangkat).
+  const JENDELA = '#menu, #panel, #jurnal, #dongeng';
+  let jendelaDitekan = null;
+  addEventListener('pointerdown', e => { jendelaDitekan = e.target.closest ? e.target.closest(JENDELA) : null; }, true);
+  addEventListener('click', e => {
+    const j = e.detail > 0 && e.target.closest ? e.target.closest(JENDELA) : null;
+    if (j && j !== jendelaDitekan) { e.stopPropagation(); e.preventDefault(); }
+  }, true);
+
   // Klik pintar: klik dekat NPC/benda → bicara/interaksi; klik slot Q → ganti item; klik lain → tebas; klik kanan → guling.
   addEventListener('contextmenu', e => {
     if (mode === 'main') { e.preventDefault(); siapkanSuara(); guling(); }

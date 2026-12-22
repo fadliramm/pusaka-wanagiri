@@ -113,8 +113,8 @@ function buatTas(api) {
   }
 
   function gambarPanel() {
-    const koin = `<span class="koin">${gambar('koin')}${S.koin}</span>`;
-    let isi;
+    const koin = `<span class="koin">${gambar('koin')}${S.koin}</span><button class="silang" data-a="tutup" aria-label="Tutup">✕</button>`;
+    let isi, aksi = '';
     if (jenis === 'tas') {
       pilih = Math.min(pilih, S.tasMaks - 1);
       const t = S.tas[pilih], b = t && BARANG[t.id];
@@ -133,16 +133,18 @@ function buatTas(api) {
       const daftar = b.map((r, i) => `<button class="baris${i === pilih ? ' aktif' : ''}" data-i="${i}">${r.id ? gambar(r.id) : ''}<span><strong>${r.nama}</strong>${r.punya ? ` <em>punya ${r.punya}</em>` : ''}<small>${r.ket}</small></span>${r.harga === undefined ? '' : `<span class="koin">${gambar('koin')}${r.harga}</span>`}</button>`).join('');
       const tabs = jenis === 'toko' ? `<nav><button data-tab="beli" class="${tab === 'beli' ? 'aktif' : ''}">Beli</button><button data-tab="jual" class="${tab === 'jual' ? 'aktif' : ''}">Jual</button></nav>` : '';
       isi = `<header><h2>${opsi.judul}</h2>${koin}</header>${tabs}<div class="daftar">${daftar || '<p class="alat">Tas Jaka kosong.</p>'}</div>
-        <p class="alat">↑ ↓ pilih · E ${jenis === 'toko' ? tab + ' · ← → ganti Beli/Jual' : 'setuju'} · Esc keluar</p>`;
+        <p class="alat tuts">↑ ↓ pilih · E ${jenis === 'toko' ? tab + ' · ← → ganti Beli/Jual' : 'setuju'} · Esc keluar</p>`;
+      if (jenis === 'toko') aksi = `<div class="tombol"><button data-a="setuju"${b.length ? '' : ' disabled'}>${tab === 'jual' ? 'Jual' : 'Beli'}<span class="tuts"> (E)</span></button><button data-a="tutup">Selesai<span class="tuts"> (Esc)</span></button></div>`;
     }
-    panel.innerHTML = api.teks(isi + `<p class="info" role="status">${info}</p>`);
+    panel.innerHTML = api.teks(isi + `<footer><p class="info" role="status">${info}</p>${aksi}</footer>`);
     const aktif = panel.querySelector('.baris.aktif');
     if (aktif) aktif.scrollIntoView({ block: 'nearest' });
   }
 
   function buka(j, o) {
     jenis = j; opsi = o || null; pilih = 0; tab = 'beli'; info = '';
-    api.aturMode('panel'); panel.hidden = false; gambarPanel();
+    ditekan = false; dibuka = performance.now();
+    api.aturMode('panel'); panel.hidden = false; panel.scrollTop = 0; gambarPanel();
   }
   function tutup() { panel.hidden = true; jenis = null; api.aturMode('main'); api.simpan(); }
 
@@ -175,12 +177,15 @@ function buatTas(api) {
     info = ''; gambarPanel();
   }
 
-  panel.addEventListener('pointerdown', e => e.stopPropagation());
+  // Ketukan yang menutup dialog tidak boleh ikut memencet panel yang baru terbuka di bawah jari.
+  let ditekan = false, dibuka = 0;
+  panel.addEventListener('pointerdown', e => { ditekan = performance.now() - dibuka > 350; e.stopPropagation(); });
   panel.addEventListener('click', e => {
-    const b = e.target.closest('button');
-    if (!b) return;
+    const b = e.target.closest('button'), sah = ditekan || e.detail === 0;
+    ditekan = false;
+    if (!b || !sah) return;
     if (b.dataset.tab) return gantiTab(b.dataset.tab);
-    if (b.dataset.a) return { pakai: setuju, cepat: pasangCepat, tutup }[b.dataset.a]();
+    if (b.dataset.a) return { pakai: setuju, setuju, cepat: pasangCepat, tutup }[b.dataset.a]();
     const i = +b.dataset.i, sama = i === pilih;
     pilih = i; info = '';
     // Di toko, klik pertama memilih dan klik kedua membeli.
