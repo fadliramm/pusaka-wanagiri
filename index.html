@@ -2,7 +2,12 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#3a211b">
+<link rel="manifest" href="manifest.json">
 <title>Pusaka Wanagiri</title>
 <style>
   * { box-sizing: border-box; margin: 0; }
@@ -12,7 +17,7 @@
   #layar3d[hidden] { display: none; }
   #layar { image-rendering: pixelated; display: block; position: relative; z-index: 1; }
   body.mode3d #layar { position: fixed; inset: 0; width: 100vw !important; height: 100vh !important; pointer-events: none; background: transparent; }
-  #judul, #cerita, #dialog, #panel, #jurnal, #tamat, #kalah, #menu, #petunjuk, #tujuan, #tempat, #pesan, #arenaHud, #minimap, #tombolJeda, #tombolJurnal { z-index: 5; }
+  #judul, #cerita, #dialog, #panel, #jurnal, #tamat, #kalah, #menu, #petunjuk, #tujuan, #tempat, #pesan, #arenaHud, #minimap, #tombolJeda, #tombolJurnal, #tombolPenuh { z-index: 5; }
 
   #judul { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5vh;
     text-align: center; background: rgba(29, 16, 14, .58); transition: opacity .6s; }
@@ -90,14 +95,15 @@
   #menu input { font: inherit; font-size: 28px; text-align: center; color: #2b1a17; background: #f6e7c1; border: 3px solid #d9a657; border-radius: 4px; padding: 7px; user-select: text; }
   #menu input:focus { outline: 3px solid #f2c55c; }
   .jeda::before { content: ''; position: fixed; inset: 0; background: rgba(16, 9, 8, .6); }
-  #tombolJeda, #tombolJurnal { position: fixed; bottom: 12px; font: inherit; font-size: 16px; color: #f6e7c1; background: rgba(43, 26, 23, .85); border: 2px solid #d9a657; border-radius: 4px; padding: 5px 14px; cursor: pointer; display: none; }
+  #tombolJeda, #tombolJurnal, #tombolPenuh { position: fixed; bottom: 12px; font: inherit; font-size: 16px; color: #f6e7c1; background: rgba(43, 26, 23, .85); border: 2px solid #d9a657; border-radius: 4px; padding: 5px 14px; cursor: pointer; display: none; }
   #tombolJeda { right: 14px; }
   #tombolJurnal { right: 94px; }
-  .mulai #tombolJeda, .mulai #tombolJurnal { display: block; }
-  .bercerita #petunjuk, .bercerita #tujuan, .bercerita #tombolJeda, .bercerita #tombolJurnal, .bercerita #minimap { display: none; }
+  #tombolPenuh { right: 226px; padding: 5px 10px; }
+  .mulai #tombolJeda, .mulai #tombolJurnal, .mulai #tombolPenuh:not([hidden]) { display: block; }
+  .bercerita #petunjuk, .bercerita #tujuan, .bercerita #tombolJeda, .bercerita #tombolJurnal, .bercerita #tombolPenuh, .bercerita #minimap { display: none; }
   #minimap { position: fixed; right: 14px; top: 54px; image-rendering: pixelated; background: rgba(24, 14, 14, .82); border: 3px solid #d9a657; outline: 2px solid #2b1a17; border-radius: 3px; cursor: pointer; max-width: 144px; max-height: 152px; }
   .mulai.duel #minimap { display: none; }
-  body:has(#dialog:not([hidden])) #minimap, body:has(#dialog:not([hidden])) #tombolJurnal, body:has(#dialog:not([hidden])) #tombolJeda { display: none; }
+  body:has(#dialog:not([hidden])) #minimap, body:has(#dialog:not([hidden])) #tombolJurnal, body:has(#dialog:not([hidden])) #tombolJeda, body:has(#dialog:not([hidden])) #tombolPenuh { display: none; }
   #arenaHud { position: fixed; right: 14px; top: 12px; font-size: 16px; padding: 5px 12px; background: rgba(43, 26, 23, .88); border: 2px solid #f2c55c; border-radius: 4px; color: #f2c55c; }
   #arenaHud[hidden] { display: none; }
   .setelanBox { display: flex; flex-direction: column; gap: 10px; padding: 8px 10px; background: rgba(29, 16, 14, .45); border: 2px solid #6d4633; border-radius: 4px; margin-bottom: 4px; }
@@ -151,14 +157,49 @@
   @keyframes angguk { 50% { transform: translateY(-2px); } }
   #sentuh { position: fixed; inset: 0; pointer-events: none; z-index: 10; }
   #sentuh[hidden] { display: none; }
-  #padSentuh { position: fixed; left: 18px; bottom: 52px; width: 112px; height: 112px; border-radius: 50%; background: rgba(43, 26, 23, .55); border: 3px solid rgba(217, 166, 87, .75); pointer-events: auto; touch-action: none; display: grid; place-items: center; }
-  #padSentuh .knob { width: 44px; height: 44px; border-radius: 50%; background: rgba(242, 197, 92, .75); border: 2px solid #2b1a17; transition: transform 40ms linear; }
-  .aksiSentuh { position: fixed; right: 16px; bottom: 54px; display: grid; grid-template-columns: repeat(2, 56px); gap: 8px; pointer-events: auto; }
-  .aksiSentuh button, #sentuhBekal button { font: inherit; font-size: 13px; font-weight: bold; color: #f6e7c1; background: rgba(58, 33, 27, .78); border: 2px solid #d9a657; border-radius: 50%; width: 56px; height: 56px; touch-action: none; cursor: pointer; }
-  .aksiSentuh button:active, #sentuhBekal button:active { background: #7a2f2a; transform: scale(.94); }
-  #sentuhBekal { position: fixed; left: 140px; bottom: 54px; display: flex; gap: 6px; pointer-events: auto; }
+  #padSentuh { position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: max(22px, env(safe-area-inset-bottom)); width: 112px; height: 112px; border-radius: 50%; background: rgba(43, 26, 23, .46); border: 3px solid rgba(217, 166, 87, .72); pointer-events: auto; touch-action: none; display: grid; place-items: center; }
+  #padSentuh .knob { width: 44px; height: 44px; border-radius: 50%; background: rgba(242, 197, 92, .78); border: 2px solid #2b1a17; transition: transform 40ms linear; }
+  .aksiSentuh { position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(2, 54px); gap: 8px; pointer-events: auto; }
+  .aksiSentuh button, #sentuhBekal button { font: inherit; font-size: 12px; line-height: 1.1; font-weight: bold; color: #f6e7c1; background: rgba(58, 33, 27, .72); border: 2px solid rgba(217, 166, 87, .85); border-radius: 50%; width: 54px; height: 54px; touch-action: none; cursor: pointer; backdrop-filter: blur(2px); }
+  .aksiSentuh button:active, #sentuhBekal button:active { background: #7a2f2a; transform: scale(.93); }
+  #sentuhBekal { position: fixed; left: max(14px, env(safe-area-inset-left)); bottom: calc(max(22px, env(safe-area-inset-bottom)) + 122px); display: flex; gap: 6px; pointer-events: auto; }
   #sentuhBekal[hidden] { display: none; }
-  #sentuhBekal button { width: 42px; height: 42px; border-radius: 8px; font-size: 14px; }
+  #sentuhBekal button { width: 38px; height: 38px; border-radius: 8px; font-size: 14px; }
+
+  /* Tata letak rapi khusus HP / Tablet & layar Portrait */
+  body.sentuhAktif #petunjuk, body.sentuhAktif #tombolJurnal { display: none !important; }
+  body.sentuhAktif #tombolJeda { top: max(82px, calc(env(safe-area-inset-top) + 74px)); left: max(8px, env(safe-area-inset-left)); right: auto; bottom: auto; font-size: 13px; padding: 4px 10px; }
+  body.sentuhAktif #tombolPenuh { top: max(82px, calc(env(safe-area-inset-top) + 74px)); left: max(74px, calc(env(safe-area-inset-left) + 66px)); right: auto; bottom: auto; font-size: 13px; padding: 4px 9px; }
+  @media (max-width: 820px), (pointer: coarse) {
+    #hudMelati { left: max(8px, env(safe-area-inset-left)); top: max(8px, env(safe-area-inset-top)); gap: 4px; }
+    #hudMelati .pita { padding: 3px 10px 3px 6px; gap: 2px; }
+    #hudMelati .bunga { width: 20px; height: 20px; }
+    #hudMelati .lencana { font-size: 12px; padding: 2px 7px; gap: 4px; }
+    #hudMelati .lencana img { width: 14px; height: 14px; }
+    #tujuan { right: max(8px, env(safe-area-inset-right)); top: max(8px, env(safe-area-inset-top)); max-width: 47vw; font-size: 12px; line-height: 1.25; padding: 5px 9px; gap: 5px; }
+    #tujuan::before { font-size: 12px; }
+    #minimap { right: max(8px, env(safe-area-inset-right)); top: max(62px, calc(env(safe-area-inset-top) + 54px)); max-width: 88px; max-height: 96px; border-width: 2px; }
+    #arenaHud { right: max(8px, env(safe-area-inset-right)); top: max(8px, env(safe-area-inset-top)); font-size: 12px; padding: 4px 8px; }
+    #pesan { bottom: 26vh; font-size: 15px; padding: 7px 14px; }
+    #dialog { bottom: max(12px, env(safe-area-inset-bottom)); min-height: 112px; padding: 12px 14px; gap: 12px; }
+    #potret { width: 64px; height: 56px; }
+    #potretHd { width: 68px; height: 68px; }
+    #nama { font-size: 16px; }
+    #teks { font-size: 16px; line-height: 1.35; }
+    #dongeng { gap: 8px; padding: 10px 12px; }
+    #dongeng .dTeksBox { min-height: 62px; padding: 9px 12px; }
+    #dongeng #dongengTeks { font-size: 15px; }
+    .kustomPrev { width: 112px; height: 136px; }
+    .kustomKanan { max-height: 44vh; }
+  }
+  @media (max-height: 460px) and (orientation: landscape) {
+    #padSentuh { width: 94px; height: 94px; bottom: 10px; }
+    #padSentuh .knob { width: 38px; height: 38px; }
+    .aksiSentuh { bottom: 10px; grid-template-columns: repeat(3, 46px); gap: 6px; }
+    .aksiSentuh button { width: 46px; height: 46px; font-size: 11px; }
+    #sentuhBekal { bottom: 112px; }
+    #minimap { max-width: 74px; max-height: 76px; }
+  }
   #cerita { position: fixed; left: 0; right: 0; bottom: 0; padding: 11vh 20px 5vh; text-align: center; background: linear-gradient(transparent, rgba(16, 9, 8, .92) 38%); }
   #dongeng { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px 20px; background: radial-gradient(circle at 50% 35%, #2b1814, #120909 78%); }
   #dongeng[hidden] { display: none; }
@@ -280,6 +321,7 @@
     </div>
   </div>
 </div>
+<button id="tombolPenuh" type="button" tabindex="-1" title="Layar Penuh (Fullscreen)" hidden>⛶</button>
 <button id="tombolJurnal" type="button" tabindex="-1">Peta &amp; Jurnal</button>
 <button id="tombolJeda" type="button" tabindex="-1">Menu</button>
 <div id="sentuh" hidden>

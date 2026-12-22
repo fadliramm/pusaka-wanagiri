@@ -1,6 +1,6 @@
 // Mesin render 2.5D Semi-3D Tilt-Shift Diorama berbasis WebGL murni (tanpa pustaka luar).
 const Diorama3D = (() => {
-  const MAX_LIGHTS = 12;
+  const MAX_LIGHTS = 12, TINGGI_BOS = 76;
 
   const ATMOS = {
     desa:      { sky: [0.68, 0.78, 0.85], amb: [0.56, 0.54, 0.50], sun: [1.08, 0.96, 0.76], sunDir: [0.48, 0.78, 0.38], fog: [0.85, 0.82, 0.70], fogD: 0.0010, rays: 0.24, night: 0.0 },
@@ -476,10 +476,20 @@ const Diorama3D = (() => {
       const fz = cA ? cA.y : mode === 'judul' ? 260 : player.y + (b && Math.max(-(map.bos.jauh || 60), (bos.y - 16 - player.y) * b));
       const guncang = shake > 0 ? Math.sin(time * 90) * 2.5 : 0;
 
-      // Jaga kamera agar tetap fokus di dalam batas peta
+      // Jaga kamera agar tetap fokus di dalam batas peta + otomatis zoom-out & geser nyaman di layar Portrait HP/tablet
+      const potrait = curAspect < 1.0;
+      const potraitZoom = potrait ? Math.min(1.68, 1.0 + (1.0 - curAspect) * 1.18) : (curAspect < 1.35 ? 1.12 : 1.0);
+      const potraitShiftZ = (potrait && mode === 'main' && !bosAktif) ? 20 : 0;
       const tx = Math.max(90, Math.min(map.PX - 90, fx)) + guncang;
-      const tz = Math.max(70, Math.min(map.PY - 60, fz));
-      const zoom = bosAktif ? 1.18 : mode === 'judul' ? 1.12 : 1.0;
+      let tz = Math.max(70, Math.min(map.PY - 60, fz + potraitShiftZ));
+      let zoom = (bosAktif ? 1.18 : mode === 'judul' ? 1.12 : 1.0) * potraitZoom;
+      // Lawan bos: kepala bos harus tampak di bawah papan nyawa, dan pemain tetap di atas tepi bawah.
+      if (bosAktif) for (; ; zoom += 0.01) {
+        const jauh = 198 * zoom, miring = Math.atan2(jauh - 6, jauh), th = Math.tan(FOV / 2);
+        const batas = (y, z, ny) => z - jauh + (jauh - y) / Math.tan(miring - Math.atan(ny * th));
+        const atas = batas(TINGGI_BOS, bos.y, 0.68), bawah = batas(0, player.y, -0.58);
+        if (bawah <= atas || zoom >= 1.6 * potraitZoom) { tz = Math.min(atas, Math.max(bawah, tz)); break; }
+      }
       const camH = 198 * zoom, camD = 198 * zoom;
       const eyeX = tx + (mode === 'judul' ? Math.sin(time * 0.22) * 26 : 0);
       const eyeY = camH;
@@ -679,9 +689,13 @@ const Diorama3D = (() => {
         if (hdB) {
           const tintB = bos.kedip > 0 ? [2.6, 2.6, 2.6] : [1, 1, 1];
           const getar = ['ancang', 'semprot', 'raung', 'bidik', 'rapal', 'sembur', 'pusaran'].includes(bos.state) ? Math.sin(time * 60) * 1.8 : 0;
-          pushBill(getTex(hdB, false), bos.x + getar, Math.max(0, bos.z || 0), bos.y + 0.1, 76, 76, false, 1, bos.kedip > 0 ? 1 : 0.25, tintB);
+          pushBill(getTex(hdB, false), bos.x + getar, Math.max(0, bos.z || 0), bos.y + 0.1, TINGGI_BOS, TINGGI_BOS, false, 1, bos.kedip > 0 ? 1 : 0.25, tintB);
         }
       }
+
+      // Pendamping saat melawan bos (Barong)
+      const teman = bos && map.bos.modul.teman && map.bos.modul.teman(bos);
+      if (teman && hdAda) pushBill(getTex(SpritesHD.getChar(teman.id, 'up', 0), false), teman.x, 0, teman.y, 32, 39 + Math.sin(time * 2.4) * 0.7, false, 1, 0.3);
 
       // Bayangan guling Jaka
       for (const bg of bayangGuling) {

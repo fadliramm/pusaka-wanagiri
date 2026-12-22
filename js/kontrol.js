@@ -33,6 +33,7 @@ const Kontrol = (() => {
       const st = api.setelan().sentuh || 'auto';
       const tampil = api.mode() === 'main' && (st === 'nyala' || (st === 'auto' && perangkatTanpaKeyboard()));
       el.hidden = !tampil;
+      document.body.classList.toggle('sentuhAktif', tampil);
       if (tampil) {
         const bTebas = document.getElementById('btnTebas');
         if (bTebas) bTebas.hidden = !api.S.golok;

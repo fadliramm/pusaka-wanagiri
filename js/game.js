@@ -140,7 +140,8 @@
   function resize() {
     segarkanTampilan();
     const dpr = window.devicePixelRatio || 1, w = innerWidth * dpr, h = innerHeight * dpr;
-    const s = Math.max(1, Math.round(Math.min(w / 340, h / 200)));
+    const potrait = innerHeight > innerWidth;
+    const s = Math.max(1, Math.round(Math.min(w / (potrait ? 250 : 340), h / (potrait ? 250 : 200))));
     skalaLayar = s / dpr;
     vw = Math.min(Desa.PX, Math.ceil(w / s)); vh = Math.min(Desa.PY, Math.ceil(h / s));
     screen.width = vw; screen.height = vh;
@@ -248,6 +249,25 @@
   $('menu').addEventListener('pointerdown', e => { siapkanSuara(); e.stopPropagation(); });
   $('tombolJeda').addEventListener('pointerdown', e => { e.stopPropagation(); siapkanSuara(); if (mode === 'main') bukaJeda(); });
   $('tombolJurnal').addEventListener('pointerdown', e => { e.stopPropagation(); siapkanSuara(); if (mode === 'main') jurnal.buka(); });
+  const btnPenuh = $('tombolPenuh');
+  function bisaPenuh() { return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled); }
+  function sedangPenuh() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function gantiLayarPenuh() {
+    try {
+      if (sedangPenuh()) {
+        (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      } else {
+        const el = document.documentElement;
+        const p = (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+        if (p && p.catch) p.catch(() => {});
+      }
+    } catch { /* abaikan */ }
+  }
+  if (btnPenuh && bisaPenuh()) {
+    btnPenuh.hidden = false;
+    btnPenuh.addEventListener('pointerdown', e => { e.stopPropagation(); siapkanSuara(); gantiLayarPenuh(); });
+    document.addEventListener('fullscreenchange', () => { btnPenuh.textContent = sedangPenuh() ? '✕⛶' : '⛶'; resize(); });
+  }
   minimapEl.addEventListener('pointerdown', e => { e.stopPropagation(); siapkanSuara(); if (mode === 'main') jurnal.buka('peta'); });
 
   // ---------- MENYIMPAN DAN MEMULAI ----------
@@ -279,6 +299,7 @@
   const menu = buatMenu({
     S, data, mulai: mulaiMain, baru: mulaiCerita, lanjut: tutupJeda, suara: gantiSuara, bisu: () => bisu,
     setelan: () => setelan, ubahSetelan, bukaJurnal: () => jurnal.buka(),
+    bisaPenuh, sedangPenuh, gantiLayarPenuh,
     ubahKustom(nama, k) { S.nama = nama; namaDiLayar(); terapkanKustom(k); simpan(); },
     namaPeta: id => MAPS[id] ? MAPS[id].nama : '?',
     muatUlang(d) { if (!Simpanan.tulis(0, d)) return false; muatUlangHalaman(true); return true; },

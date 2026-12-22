@@ -1,0 +1,17 @@
+{
+  "name": "Pusaka Wanagiri",
+  "short_name": "Wanagiri",
+  "description": "Game Action-RPG petualangan cerita rakyat Nusantara (8 Bab, 24 Peta, 8 Bos, Dongeng Hidup & Sulih Suara Indonesia).",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#1d1412",
+  "theme_color": "#3a211b",
+  "icons": [
+    {
+      "src": "assets/hd/hero_laki.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    }
+  ]
+}

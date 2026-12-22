@@ -371,6 +371,7 @@ function buatMenu(api) {
         { nama: 'Peta, Jurnal & Pustaka (P / Tab)', ket: 'Lihat peta, misi sampingan, ensiklopedia, & tantangan bos.', lakukan() { api.lanjut(); api.bukaJurnal(); } },
         { nama: 'Ubah Penampilan Tokoh', ket: 'Ganti nama, gender, rambut, aksesoris, baju, celana, atau sepatu.', lakukan: () => isiNama(true, balik(2)) },
         { nama: gpAktif ? 'Sembunyikan Gamepad Layar' : 'Tampilkan Gamepad Layar', ket: gpAktif ? 'Sedang tampil manual. Klik untuk kembali ke mode otomatis.' : 'Default tersembunyi di PC/laptop (muncul otomatis di HP/tablet).', lakukan() { api.ubahSetelan('sentuh', gpAktif ? 'auto' : 'nyala'); jeda(3); } },
+        ...(api.bisaPenuh && api.bisaPenuh() ? [{ nama: api.sedangPenuh() ? 'Keluar Layar Penuh' : 'Layar Penuh (Fullscreen)', ket: 'Menyembunyikan bar browser Chrome di HP/tablet.', lakukan() { api.gantiLayarPenuh(); api.lanjut(); } }] : []),
         { nama: 'Simpan permainan', lakukan: () => simpan(api.data(), balik(4)) },
         { nama: 'Muat permainan', lakukan: () => muat(balik(5), true) },
         { nama: 'Pengaturan', ket: 'Volume musik & suara, kecepatan dialog, peta mini, gamepad layar.', lakukan: () => pengaturan(balik(6)) },
