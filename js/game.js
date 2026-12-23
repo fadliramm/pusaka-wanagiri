@@ -574,16 +574,21 @@
       $('babIsi').append(p);
     }
   }
+  const VIDEO_AKHIR_BAB = {
+    3: { src: 'assets/video/bab4_akhir.mp4', ariaLabel: 'Video Akhir Bagian Satu Pusaka Wanagiri' },
+    7: { src: 'assets/video/penutup.mp4', ariaLabel: 'Video Penutup Pusaka Wanagiri' },
+  };
   function akhirBab(i) {
     simpan();
-    if (i === 7) {
+    const vid = VIDEO_AKHIR_BAB[i];
+    if (vid) {
       mode = 'cerita'; player.moving = false; tahanSerang = false; held.clear();
       document.body.classList.add('bercerita'); $('tempat').classList.remove('tampil');
       kontrol.segarkanTampil(); segarkanMinimap();
-      putarVideoCutscene('assets/video/penutup.mp4', {
-        ariaLabel: 'Video Penutup Pusaka Wanagiri',
-        onSelesai: () => tampilkanLayarTamat(7),
-        onGagal: () => tampilkanLayarTamat(7),
+      putarVideoCutscene(vid.src, {
+        ariaLabel: vid.ariaLabel,
+        onSelesai: () => tampilkanLayarTamat(i),
+        onGagal: () => tampilkanLayarTamat(i),
       });
       return;
     }
