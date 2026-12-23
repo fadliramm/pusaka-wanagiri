@@ -31,14 +31,48 @@ const Kontrol = (() => {
 
     function segarkanTampil() {
       const st = api.setelan().sentuh || 'auto';
-      const tampil = api.mode() === 'main' && (st === 'nyala' || (st === 'auto' && perangkatTanpaKeyboard()));
+      const pakaiSentuh = st === 'nyala' || (st === 'auto' && perangkatTanpaKeyboard());
+      const tampil = api.mode() === 'main' && pakaiSentuh;
+      document.body.classList.toggle('pakaiSentuh', pakaiSentuh);
       el.hidden = !tampil;
       document.body.classList.toggle('sentuhAktif', tampil);
       if (tampil) {
         const bTebas = document.getElementById('btnTebas');
         if (bTebas) bTebas.hidden = !api.S.golok;
         if (tombolBekal) tombolBekal.hidden = !api.S.bekal;
+        segarkanAksi();
       }
+    }
+
+    // Tombol interaksi hanya tampil di dekat orang atau benda, dengan kata kerja yang sesuai.
+    const KATA = [
+      [/^Peti/, 'Buka'], [/^(Pohon Pisang|Bunga)/, 'Petik'], [/^(Sumur|Gentong|Pancuran)/, 'Minum'],
+      [/^(Wayang Kulit|Benang|Sisik|Bahan|Tanda Damai|Kain Songket|Kerang|Lentera Induk)/, 'Ambil'],
+      [/^(Pintu Candi|Gerbang|Gua|Mulut Kawah|Jalan Turun|Kapal Batu)/, 'Masuk'],
+      [/^(Lentera|Obor|Tungku Tua)/, 'Nyalakan'], [/^(Genta|Lonceng|Bale Kulkul Pura)/, 'Bunyikan'],
+      [/^Cermin Perunggu/, 'Putar'], [/^Tuas/, 'Tarik'], [/^Pintu Air/, 'Buka'], [/^Meriam/, 'Tembak'],
+      [/^(Prasasti|Papan)/, 'Baca'], [/^(Nelayan|Buto Ijo)/, 'Bicara'], [/^Batu Nyale/, 'Sentuh'],
+    ];
+    const kata = t => t.id ? 'Bicara' : (KATA.find(k => k[0].test(t.name || '')) || [0, 'Periksa'])[1];
+    const bAksi = document.getElementById('btnInteraksi'), bMakan = document.getElementById('btnMakan');
+    let makanLama = '', terakhirDekat = 0;
+    function segarkanAksi() {
+      if (el.hidden) return;
+      const t = api.nearest(), kini = performance.now();
+      if (t) {
+        terakhirDekat = kini;
+        const k = kata(t);
+        if (bAksi.textContent !== k) bAksi.textContent = k;
+        bAksi.hidden = false;
+      } else if (kini - terakhirDekat > 250) bAksi.hidden = true; // jeda singkat supaya tidak berkedip atau meleset disentuh
+      const m = api.makanan(), kunci = m ? `${m.id}/${m.n}` : '';
+      if (kunci !== makanLama) {
+        makanLama = kunci;
+        bMakan.innerHTML = m ? `<img src="${m.ikon}" alt="">${m.n}` : '';
+      }
+      bMakan.hidden = !m;
+      const jeda = api.jedaBekal() > 0 ? '.45' : '';
+      if (tombolBekal && tombolBekal.style.opacity !== (jeda && '0.45')) tombolBekal.style.opacity = jeda;
     }
 
     function aturArah(dx, dy) {
@@ -74,6 +108,11 @@ const Kontrol = (() => {
       pad.addEventListener('pointercancel', lepas);
     }
 
+    document.getElementById('tombolTas').addEventListener('pointerdown', e => {
+      e.stopPropagation(); e.preventDefault(); api.siapkanSuara();
+      if (api.mode() === 'main') api.bukaTas();
+    });
+
     // Tombol aksi layar sentuh
     el.addEventListener('pointerdown', e => {
       const b = e.target.closest('button'); if (!b) return;
@@ -84,8 +123,6 @@ const Kontrol = (() => {
       else if (a === 'bicara') api.action();
       else if (a === 'guling') api.guling();
       else if (a === 'makan') api.pakaiCepat();
-      else if (a === 'tas') api.bukaTas();
-      else if (a === 'jurnal') api.bukaJurnal();
       else if (a === 'b1' || a === 'b2' || a === 'b3') api.lempar(Number(a[1]) - 1);
     });
     el.addEventListener('pointerup', e => {
@@ -142,7 +179,7 @@ const Kontrol = (() => {
       return out;
     }
 
-    return { arah, updateGamepad, segarkanTampil };
+    return { arah, updateGamepad, segarkanTampil, segarkanAksi };
   }
 
   return { buat };

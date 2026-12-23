@@ -459,7 +459,11 @@
     cekDongengBab('desa');
   }
 
-  const teks = t => t.replace(/\bJaka\b/g, () => S.nama);
+  const layarSentuh = () => document.body.classList.contains('pakaiSentuh');
+  // Di HP tidak ada keyboard: petunjuk tombol diganti dengan tombol di layar.
+  const petunjukSentuh = t => t.replace(/ \(E\)/g, '').replace(/Tekan Spasi/g, 'Sentuh tombol Tebas').replace(/tekan E di dekat meriam/g, 'sentuh tombol Tembak di dekat meriam')
+    .replace(/tekan E\b/g, 'sentuh tombol Tembak').replace(/Tekan Enter/g, 'Ketuk layar');
+  const teks = t => (layarSentuh() ? petunjukSentuh(t) : t).replace(/\bJaka\b/g, () => S.nama);
   function namaDiLayar() { $('kalahJudul').textContent = teks('Jaka pingsan'); }
 
   let pesanT = 0;
@@ -800,7 +804,8 @@
     S, setelan: () => setelan, mode: () => mode, siapkanSuara, action, guling, lempar,
     mulaiTahanSerang, lepasTahanSerang, pakaiCepat: () => tas.pakaiCepat(), gantiCepat: () => tas.gantiCepat(),
     bukaTas: () => tas.bukaTas(), bukaJurnal: () => jurnal.buka(), tutupJurnal: () => jurnal.tutup(),
-    tombolJurnal: c => jurnal.tombol(c), bukaJeda,
+    tombolJurnal: c => jurnal.tombol(c), bukaJeda, nearest, jedaBekal: () => jedaBekal,
+    makanan: () => S.cepat && tas.jumlah(S.cepat) ? { id: S.cepat, n: tas.jumlah(S.cepat), ikon: ikonHud(S.cepat) } : null,
   });
   let menangT = 0;
 
@@ -1273,7 +1278,7 @@
   }
 
   function update(dt) {
-    kontrol.updateGamepad();
+    kontrol.updateGamepad(); kontrol.segarkanAksi();
     time += dt; shake = Math.max(0, shake - dt);
     if (freeze > 0) { freeze -= dt; return; }
     if (mode === 'main') updateMain(dt);
@@ -1513,15 +1518,17 @@
     const gBar = player.jedaGuling > 0 ? Math.round((1 - player.jedaGuling / 0.65) * 100) : 0;
     const cBar = player.cepat > 0 ? Math.round(Math.min(1, player.cepat / 12) * 100) : 0;
     const bCd = jedaBekal > 0 ? Math.ceil(jedaBekal) : 0;
-    const kunci = `${S.nyawa}/${S.maks}/${S.bonus}/${S.koin}/${S.cepat}/${S.cepat ? tas.jumlah(S.cepat) : 0}/${S.bekal}/${bCd}/${S.kantong}/${gBar > 0 ? (gBar >> 3) : 0}/${cBar > 0 ? (cBar >> 3) : 0}`;
+    const jenisMakan = new Set(S.tas.map(t => t.id)).size;
+    const kunci = `${S.nyawa}/${S.maks}/${S.bonus}/${S.koin}/${S.cepat}/${S.cepat ? tas.jumlah(S.cepat) : 0}/${jenisMakan}/${layarSentuh()}/${S.bekal}/${bCd}/${S.kantong}/${gBar > 0 ? (gBar >> 3) : 0}/${cBar > 0 ? (cBar >> 3) : 0}`;
     if (kunci === hudHdLama) return;
     hudHdLama = kunci;
     let bunga = '';
     for (let i = 0; i < S.maks; i++) bunga += svgMelati(false, i >= S.nyawa);
     for (let i = 0; i < S.bonus; i++) bunga += svgMelati(true, false);
     const koinHtml = `<span class="lencana"><img src="${ikonHud('koin')}" alt="">${S.koin}</span>`;
-    const qHtml = S.cepat ? `<span class="lencana klik" data-hudq="1" title="Klik atau tekan C untuk ganti"><img src="${ikonHud(S.cepat)}" alt="">Q · ${tas.jumlah(S.cepat)}${cBar ? ' ⚡' : ''}</span>` : '';
-    const bekalHtml = S.bekal ? `<span class="lencana" style="opacity:${bCd ? 0.55 : 1}">1·2·3 Bekal${bCd ? ` (${bCd}d)` : ''}</span>` : '';
+    // Di HP jumlahnya sudah ada di tombol makan, jadi lencana ini hanya untuk mengganti makanan.
+    const qHtml = layarSentuh() ? (S.cepat && jenisMakan > 1 ? `<span class="lencana klik" data-hudq="1"><img src="${ikonHud(S.cepat)}" alt="">Ganti${cBar ? ' ⚡' : ''}</span>` : '') : S.cepat ? `<span class="lencana klik" data-hudq="1" title="Klik atau tekan C untuk ganti"><img src="${ikonHud(S.cepat)}" alt="">Q · ${tas.jumlah(S.cepat)}${cBar ? ' ⚡' : ''}</span>` : '';
+    const bekalHtml = S.bekal && !layarSentuh() ? `<span class="lencana" style="opacity:${bCd ? 0.55 : 1}">1·2·3 Bekal${bCd ? ` (${bCd}d)` : ''}</span>` : '';
     const gulingHtml = gBar > 0 ? `<div class="gulingBar"><i style="width:${gBar}%"></i></div>` : '';
     hudMelatiEl.innerHTML = `<div class="pita">${bunga}</div><div class="barisBawah">${koinHtml}${qHtml}${bekalHtml}</div>${gulingHtml}`;
   }
@@ -1657,7 +1664,7 @@
         if (p) {
           g.fillStyle = '#2b1a17'; g.fillRect(p.x - 6, p.y - 5, 13, 11); g.fillRect(p.x - 1, p.y + 6, 3, 2);
           g.fillStyle = '#f6e7c1'; g.fillRect(p.x - 5, p.y - 4, 11, 9);
-          g.fillStyle = '#7a2f2a'; g.fillRect(p.x - 2, p.y - 2, 1, 5); g.fillRect(p.x - 1, p.y - 2, 3, 1); g.fillRect(p.x - 1, p.y, 2, 1); g.fillRect(p.x - 1, p.y + 2, 3, 1);
+          g.fillStyle = '#7a2f2a'; if (layarSentuh()) for (const i of [-3, 0, 3]) g.fillRect(p.x + i, p.y, 1, 1); else { g.fillRect(p.x - 2, p.y - 2, 1, 5); g.fillRect(p.x - 1, p.y - 2, 3, 1); g.fillRect(p.x - 1, p.y, 2, 1); g.fillRect(p.x - 1, p.y + 2, 3, 1); }
         }
       }
     }
@@ -1873,7 +1880,7 @@
       const x = Math.round(t.id ? t.x : player.x), y = Math.round((t.id ? t.y : player.y) - 34 + Math.sin(time * 5));
       g.fillStyle = '#2b1a17'; g.fillRect(x - 6, y - 5, 13, 11); g.fillRect(x - 1, y + 6, 3, 2);
       g.fillStyle = '#f6e7c1'; g.fillRect(x - 5, y - 4, 11, 9);
-      g.fillStyle = '#7a2f2a'; g.fillRect(x - 2, y - 2, 1, 5); g.fillRect(x - 1, y - 2, 3, 1); g.fillRect(x - 1, y, 2, 1); g.fillRect(x - 1, y + 2, 3, 1);
+      g.fillStyle = '#7a2f2a'; if (layarSentuh()) for (const i of [-3, 0, 3]) g.fillRect(x + i, y, 1, 1); else { g.fillRect(x - 2, y - 2, 1, 5); g.fillRect(x - 1, y - 2, 3, 1); g.fillRect(x - 1, y, 2, 1); g.fillRect(x - 1, y + 2, 3, 1); }
     }
 
     renderHud();

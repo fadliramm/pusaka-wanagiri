@@ -100,7 +100,7 @@ function buatTas(api) {
     const i = jenis.indexOf(S.cepat);
     S.cepat = jenis[(i + 1) % jenis.length];
     api.bunyi('koin');
-    api.pesan(`Tombol Q diganti ke ${BARANG[S.cepat].nama}.`, 1.8);
+    api.pesan(`Makan cepat diganti ke ${BARANG[S.cepat].nama}.`, 1.8);
   }
 
   // ---------- PANEL ----------
@@ -120,12 +120,12 @@ function buatTas(api) {
       const t = S.tas[pilih], b = t && BARANG[t.id];
       const slot = Array.from({ length: S.tasMaks }, (_, i) => {
         const s = S.tas[i];
-        return `<button class="slot${i === pilih ? ' aktif' : ''}" data-i="${i}" aria-label="${s ? BARANG[s.id].nama : 'Kosong'}">${s ? gambar(s.id) + `<b>${s.n}</b>${s.id === S.cepat ? '<i>Q</i>' : ''}` : ''}</button>`;
+        return `<button class="slot${i === pilih ? ' aktif' : ''}" data-i="${i}" aria-label="${s ? BARANG[s.id].nama : 'Kosong'}">${s ? gambar(s.id) + `<b>${s.n}</b>${s.id === S.cepat ? '<i><span class="tuts">Q</span></i>' : ''}` : ''}</button>`;
       }).join('');
       const alat = [S.golok && ((S.golok > 1 ? 'Golok Pamor' : 'Golok Wesi') + (S.asah ? ' bermutiara' : '') + (S.gunungan ? ' berkah gunungan' : '') + (S.songketBerkah ? ' balut songket' : '')), S.bekal && 'Tiga bekal Timun Mas', S.kantong === 1 && 'Kantong uang Pak Tani', S.quest === 7 && 'Keris pusaka', S.lentera && 'Lentera Ibu', S.quest < 26 && S.batu2 && 'Batu Pamor Samudra', S.torak && !S.kain && 'Torak Dayang Sumbi', S.kain && 'Kain Fajar', S.quest < 26 && S.batu3 && 'Batu Pamor Gunung', S.quest === 26 && 'Tiga batu pamor', S.quest === 25 && 'Mantra Jonggrang', S.rompi && 'Rompi wulung', S.wayang > 0 && !S.gunungan && `${S.wayang} wayang kulit`, S.terompah && 'Terompah gunung', S.jimat && 'Jimat kerang', S.edelweis > 0 && !S.jamuAkar && `${S.edelweis} edelweis`, S.mutiara > 0 && !S.asah && `${S.mutiara} mutiara`, S.sisik > 0 && S.quest < 32 && `${S.sisik} sisik emas`, S.benang > 0 && !S.ulosBerkah && `${S.benang} benang ulos`, S.cahayaJanji && 'Cahaya Janji', S.penawar > 0 && S.quest < 38 && `${S.penawar} bahan penawar`, S.kamboja > 0 && !S.kambojaBerkah && `${S.kamboja} kamboja`, S.cahayaWelas && 'Cahaya Welas', S.tandaDamai > 0 && S.quest < 44 && `${S.tandaDamai} tanda damai`, S.songket > 0 && !S.songketBerkah && `${S.songket} songket`, S.cahayaFajar && 'Cahaya Fajar'].filter(Boolean);
       isi = `<header><h2>Tas Jaka</h2>${koin}</header><div class="kisi">${slot}</div>
         <div class="rincian"><strong>${b ? b.nama : 'Tempat kosong'}</strong><p>${b ? b.ket : 'Beli makanan di pedagang, petik pisang, atau buka peti.'}</p></div>
-        <div class="tombol"><button data-a="pakai"${b ? '' : ' disabled'}>Pakai (E)</button><button data-a="cepat"${b ? '' : ' disabled'}>Pasang di tombol Q</button><button data-a="tutup">Tutup (I)</button></div>
+        <div class="tombol"><button data-a="pakai"${b ? '' : ' disabled'}>Pakai<span class="tuts"> (E)</span></button><button data-a="cepat"${b ? '' : ' disabled'}>Jadikan makan cepat<span class="tuts"> (Q)</span></button><button data-a="tutup">Tutup<span class="tuts"> (I)</span></button></div>
         <p class="alat">Perlengkapan: ${alat.join(', ') || 'belum ada'}</p>`;
     } else {
       const b = baris();
@@ -161,7 +161,7 @@ function buatTas(api) {
     else { S.koin -= r.harga; api.bunyi('koin'); info = `${r.nama} masuk ke tas.`; }
     api.simpan(); gambarPanel();
   }
-  function pasangCepat() { const t = S.tas[pilih]; if (t) { S.cepat = t.id; info = `${BARANG[t.id].nama} dipasang di tombol Q.`; } gambarPanel(); }
+  function pasangCepat() { const t = S.tas[pilih]; if (t) { S.cepat = t.id; info = `${BARANG[t.id].nama} sekarang jadi makan cepat.`; } gambarPanel(); }
   function gantiTab(t) { tab = t; pilih = 0; info = ''; gambarPanel(); }
 
   function tombol(kode, arah) {
