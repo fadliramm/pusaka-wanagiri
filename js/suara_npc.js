@@ -406,12 +406,13 @@ const SuaraNPC = (() => {
     return PETA[`${voiceId}|${rawLine.trim()}`] || null;
   }
 
-  function putar(voiceId, rawLine, volume = 0.85, onEnd = null, nama = 'Jaka') {
+  function putar(voiceId, rawLine, volume = 0.85, onEnd = null, nama = 'Jaka', sentuh = false) {
     henti();
     const file = cariFile(voiceId, rawLine);
     if (!file || volume <= 0.001) return false;
     // Kalimat yang menyebut "Jaka" punya rekaman kedua tanpa nama, untuk pemain yang memakai nama lain (dibuat alat/suara_tanpa_nama.py).
-    const url = `assets/suara/${nama !== 'Jaka' && /\bJaka\b/.test(rawLine) ? 'tanpa_nama/' : ''}${file}`;
+    // Kalimat yang menyebut tombol keyboard punya rekaman kedua untuk pemain HP di folder sentuh/.
+    const url = `assets/suara/${sentuh && /\bTekan [A-Z]\b/.test(rawLine) ? 'sentuh/' : nama !== 'Jaka' && /\bJaka\b/.test(rawLine) ? 'tanpa_nama/' : ''}${file}`;
     let el = cache.get(url);
     if (!el) {
       el = new Audio(url);

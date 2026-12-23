@@ -461,7 +461,7 @@
 
   const layarSentuh = () => document.body.classList.contains('pakaiSentuh');
   // Di HP tidak ada keyboard: petunjuk tombol diganti dengan tombol di layar.
-  const petunjukSentuh = t => t.replace(/ \(E\)/g, '').replace(/Tekan Spasi/g, 'Sentuh tombol Tebas').replace(/tekan E di dekat meriam/g, 'sentuh tombol Tembak di dekat meriam')
+  const petunjukSentuh = t => t.replace('Tekan I untuk membuka tas, dan Q untuk cepat memakan bekalmu.', 'Sentuh tombol Tas untuk membuka tas, dan gambar makanan untuk cepat memakan bekalmu.').replace(/ \(E\)/g, '').replace(/Tekan Spasi/g, 'Sentuh tombol Tebas').replace(/tekan E di dekat meriam/g, 'sentuh tombol Tembak di dekat meriam')
     .replace(/tekan E\b/g, 'sentuh tombol Tembak').replace(/Tekan Enter/g, 'Ketuk layar');
   const teks = t => (layarSentuh() ? petunjukSentuh(t) : t).replace(/\bJaka\b/g, () => S.nama);
   function namaDiLayar() { $('kalahJudul').textContent = teks('Jaka pingsan'); }
@@ -615,7 +615,7 @@
     if (!bisu && setelan.suaraDialog !== false && typeof SuaraNPC !== 'undefined') {
       const vid = idSuaraNpc(talk.t, pemainBicara);
       const vol = setelan.volSuara ?? 0.9;
-      if (vid && vol > 0.001) talk.adaSuara = SuaraNPC.putar(vid, rawSpoken, vol, null, S.nama);
+      if (vid && vol > 0.001) talk.adaSuara = SuaraNPC.putar(vid, rawSpoken, vol, null, S.nama, layarSentuh());
     }
     $('teks').textContent = talk.teksKini.slice(0, talk.shown);
   }

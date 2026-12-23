@@ -1,4 +1,4 @@
-"""Membuat assets/suara/tanpa_nama/: rekaman pengganti untuk setiap kalimat yang menyebut "Jaka".
+"""Membuat assets/suara/sentuh/ (kalimat yang menyebut tombol keyboard, versi HP) dan assets/suara/tanpa_nama/: rekaman pengganti untuk setiap kalimat yang menyebut "Jaka".
 Dipakai game bila pemain memilih nama lain. Berkas yang sudah ada dilewati.
 Jalankan dari folder game: python alat/suara_tanpa_nama.py <folder skrip suara Antigravity (berisi gen_all_voices.py)>
 """
@@ -23,6 +23,11 @@ KHUSUS = {
     'rangda_02': 'Barong melangkah di sampingmu dan menyalakan perisai cahaya emas di lantai. "Berdirilah di dalam perisaiku lalu tebas saat kutukannya datang!"',
 }
 
+# Harus sama dengan tulisannya di petunjukSentuh (js/game.js).
+SENTUH = {
+    'saudagar_03.mp3': ('saudagar', 'Sentuh tombol Tas untuk membuka tas, dan gambar makanan untuk cepat memakan bekalmu.'),
+}
+
 peta = json.loads(re.search(r'const PETA = (\{[\s\S]*?\});', open('js/suara_npc.js', encoding='utf-8').read())[1])
 g.OUT_DIR = os.path.join('assets', 'suara', 'tanpa_nama')
 os.makedirs(g.OUT_DIR, exist_ok=True)
@@ -43,4 +48,8 @@ async def utama():
     await asyncio.gather(*(g.process_one(sem, i, len(tugas), t, b) for i, (t, b) in enumerate(tugas)))
 
 asyncio.run(utama())
+g.OUT_DIR = os.path.join('assets', 'suara', 'sentuh')
+os.makedirs(g.OUT_DIR, exist_ok=True)
+for berkas, (tokoh, kalimat) in SENTUH.items():
+    asyncio.run(g.process_one(asyncio.Semaphore(1), 0, 1, {'voiceId': tokoh, 'line': kalimat}, berkas))
 print(len(tugas), 'rekaman siap')
