@@ -89,12 +89,12 @@
   for (const c of Object.values(MAPS).flatMap(m => m.chickens)) Object.assign(c, { vx: 0, vy: 0, wait: Math.random() * 3, left: false });
 
   // ---------- SUARA ----------
-  let audio = null, bisu = false, utama = null, musik = null, sfx = null;
+  let audio = null, bisu = false, utama = null, musik = null, sfx = null, videoAktif = false;
   function terapkanVolume() {
     if (!utama) return;
     utama.gain.value = bisu ? 0 : 1;
-    if (musik) musik.gain.value = setelan.volMusik;
-    if (sfx) sfx.gain.value = setelan.volSfx;
+    if (musik) musik.gain.value = videoAktif ? 0 : setelan.volMusik;
+    if (sfx) sfx.gain.value = videoAktif ? 0 : setelan.volSfx;
   }
   function nada(f0, f1, dur, type = 'square', vol = 0.05, delay = 0) {
     if (bisu || !audio || !sfx || setelan.volSfx <= 0.001) return;
@@ -197,6 +197,11 @@
       if (!e.repeat && typeof Dongeng !== 'undefined') Dongeng.tombol(e.code);
       return;
     }
+    if (videoAktif) {
+      if ((e.code === 'Escape' || e.code === 'Space') && !e.repeat) { e.preventDefault(); tutupVideo(true); }
+      else if (e.code === 'KeyM' && !e.repeat) gantiSuara();
+      return;
+    }
     if (e.code === 'Escape' && !e.repeat && (mode === 'cerita' || mode === 'main')) { e.preventDefault(); if (mode === 'cerita') mulaiBermain(); else bukaJeda(); return; }
     if (mode === 'panel') { if (e.code !== 'KeyM') e.preventDefault(); if (!e.repeat || DIRS[e.code]) tas.tombol(e.code, DIRS[e.code]); if (e.code !== 'KeyM') return; }
     if (mode === 'main' && !e.repeat) {
@@ -220,11 +225,11 @@
     held.delete(e.code);
     if (e.code === 'Space' || e.code === 'KeyJ') lepasTahanSerang();
   });
-  function gantiSuara() { bisu = !bisu; terapkanVolume(); if (bisu && typeof SuaraNPC !== 'undefined') SuaraNPC.henti(); refreshHud(); }
+  function gantiSuara() { bisu = !bisu; terapkanVolume(); if (videoEl) videoEl.muted = bisu; if (bisu && typeof SuaraNPC !== 'undefined') SuaraNPC.henti(); refreshHud(); }
   addEventListener('blur', () => { held.clear(); tahanSerang = false; player.tahan = 0; player.siapPamor = false; });
 
   // Ketukan yang membuka sebuah jendela tidak boleh ikut memencet tombol di jendela itu (di HP, klik baru datang saat jari diangkat).
-  const JENDELA = '#menu, #panel, #jurnal, #dongeng';
+  const JENDELA = '#menu, #panel, #jurnal, #dongeng, #layarVideo';
   let jendelaDitekan = null;
   addEventListener('pointerdown', e => { jendelaDitekan = e.target.closest ? e.target.closest(JENDELA) : null; }, true);
   addEventListener('click', e => {
@@ -239,7 +244,7 @@
   addEventListener('pointerdown', e => {
     if (e.button === 2) return;
     siapkanSuara();
-    if (mode === 'panel' || mode === 'jurnal' || mode === 'judul' || mode === 'jeda' || mode === 'dongeng') return;
+    if (mode === 'panel' || mode === 'jurnal' || mode === 'judul' || mode === 'jeda' || mode === 'dongeng' || videoAktif) return;
     if (mode === 'main') {
       const r = screen.getBoundingClientRect();
       const sx = (e.clientX - r.left) / r.width * vw, sy = (e.clientY - r.top) / r.height * vh;
@@ -342,10 +347,103 @@
 
   // ---------- CERITA PEMBUKA ----------
   let adegan = 0, umurAdegan = 0;
+  let videoMenutup = false, videoMenungguPutar = false, videoGagal = false, videoMulaiAt = 0, videoTimerFade = null;
+  const layarVideoEl = $('layarVideo');
+  const videoEl = $('videoPembuka');
+  const btnLewatiVideo = $('tombolLewatiVideo');
+  const btnPutarVideo = $('tombolPutarVideo');
+
+  function mulaiSlideCerita() {
+    $('cerita').hidden = false;
+    pasangAdegan(0);
+  }
+  function jatuhKeSlide() {
+    if (videoTimerFade) { clearTimeout(videoTimerFade); videoTimerFade = null; }
+    if (videoEl) { try { videoEl.pause(); videoEl.currentTime = 0; } catch { /* abaikan */ } }
+    if (btnPutarVideo) btnPutarVideo.hidden = true;
+    if (layarVideoEl) { layarVideoEl.classList.remove('tampil'); layarVideoEl.hidden = true; }
+    videoAktif = false; videoMenutup = false; videoMenungguPutar = false;
+    terapkanVolume();
+    if (mode === 'cerita') mulaiSlideCerita();
+  }
+  function tutupVideo(lanjutMain) {
+    if (!videoAktif || videoMenutup) return;
+    videoMenutup = true; videoMenungguPutar = false;
+    if (videoTimerFade) { clearTimeout(videoTimerFade); videoTimerFade = null; }
+    if (videoEl) { try { videoEl.pause(); videoEl.currentTime = 0; } catch { /* abaikan */ } }
+    if (btnPutarVideo) btnPutarVideo.hidden = true;
+    if (layarVideoEl) layarVideoEl.classList.remove('tampil');
+    videoTimerFade = setTimeout(() => {
+      videoTimerFade = null;
+      if (layarVideoEl) layarVideoEl.hidden = true;
+      videoAktif = false; videoMenutup = false;
+      terapkanVolume();
+      if (lanjutMain && mode === 'cerita') mulaiBermain();
+    }, 500);
+  }
+  if (videoEl) {
+    videoEl.addEventListener('error', () => {
+      videoGagal = true;
+      if (videoAktif && !videoMenutup) jatuhKeSlide();
+    });
+    videoEl.addEventListener('ended', () => {
+      if (videoAktif && !videoMenutup) tutupVideo(true);
+    });
+  }
+  if (btnLewatiVideo) {
+    btnLewatiVideo.addEventListener('click', e => { e.stopPropagation(); tutupVideo(true); });
+  }
+  if (btnPutarVideo && videoEl) {
+    btnPutarVideo.addEventListener('click', e => {
+      e.stopPropagation();
+      if (!videoAktif || videoMenutup) return;
+      videoMenungguPutar = false;
+      btnPutarVideo.hidden = true;
+      videoEl.muted = bisu;
+      const p = videoEl.play();
+      if (p && typeof p.catch === 'function') p.catch(() => jatuhKeSlide());
+    });
+  }
+  if (layarVideoEl) {
+    layarVideoEl.addEventListener('pointerup', e => {
+      if (!videoAktif || videoMenutup || videoMenungguPutar) return;
+      if (e.target && e.target.closest && e.target.closest('button')) return;
+      if (e.pointerType === 'touch' && performance.now() - videoMulaiAt > 450) tutupVideo(true);
+    });
+  }
+  function mulaiVideoPembuka() {
+    if (!layarVideoEl || !videoEl || videoGagal || videoEl.error) { mulaiSlideCerita(); return; }
+    if (videoTimerFade) { clearTimeout(videoTimerFade); videoTimerFade = null; }
+    videoAktif = true; videoMenutup = false; videoMenungguPutar = false; videoMulaiAt = performance.now();
+    terapkanVolume();
+    if (typeof SuaraNPC !== 'undefined') SuaraNPC.henti();
+    $('cerita').hidden = true;
+    if (btnPutarVideo) btnPutarVideo.hidden = true;
+    layarVideoEl.classList.remove('tampil');
+    layarVideoEl.hidden = false;
+    void layarVideoEl.offsetWidth;
+    layarVideoEl.classList.add('tampil');
+    videoEl.muted = bisu;
+    try { videoEl.currentTime = 0; } catch { /* abaikan sebelum metadata siap */ }
+    let janji = null;
+    try { janji = videoEl.play(); } catch { jatuhKeSlide(); return; }
+    if (janji && typeof janji.catch === 'function') {
+      janji.catch(err => {
+        if (!videoAktif || videoMenutup) return;
+        if (err && err.name === 'NotAllowedError' && btnPutarVideo) {
+          videoMenungguPutar = true;
+          btnPutarVideo.hidden = false;
+        } else {
+          jatuhKeSlide();
+        }
+      });
+    }
+  }
   function mulaiCerita(nama, kustom) {
     menu.tutup(); S.nama = nama; terapkanKustom(kustom); namaDiLayar();
-    mode = 'cerita'; document.body.classList.add('mulai', 'bercerita'); $('cerita').hidden = false;
-    pasangAdegan(0);
+    mode = 'cerita'; document.body.classList.add('mulai', 'bercerita');
+    kontrol.segarkanTampil(); segarkanMinimap();
+    mulaiVideoPembuka();
   }
   function pasangAdegan(i) {
     const a = Pembuka.ADEGAN[adegan = i];
@@ -377,6 +475,7 @@
 
   function action() {
     if (mode === 'judul' || mode === 'jeda' || mode === 'jurnal') return;
+    if (videoAktif) { tutupVideo(true); return; }
     if (mode === 'cerita') return adeganLanjut();
     if (mode === 'tamat') { if (fade >= 0.8) { $('tamat').hidden = true; fade = 0; mode = 'main'; kontrol.segarkanTampil(); if (S.quest >= 51 && map === Gerhana) pindah('desa'); } return; }
     if (mode === 'kalah' && fade >= 1) return bangun();
@@ -1178,7 +1277,7 @@
     time += dt; shake = Math.max(0, shake - dt);
     if (freeze > 0) { freeze -= dt; return; }
     if (mode === 'main') updateMain(dt);
-    else if (mode === 'cerita') { umurAdegan += dt; fade = Math.max(0, fade - dt * 1.4); }
+    else if (mode === 'cerita' && !videoAktif) { umurAdegan += dt; fade = Math.max(0, fade - dt * 1.4); }
     else if (mode === 'pindah') {
       if (tujuanPindah) {
         fade += dt * 3.5;
@@ -1222,7 +1321,7 @@
     updateSuasana(dt);
 
     const b = bosAktif() ? 0.5 : 0;
-    const c = mode === 'cerita' && Pembuka.ADEGAN[adegan];
+    const c = mode === 'cerita' && !videoAktif && Pembuka.ADEGAN[adegan];
     const fx = c ? c.x + Math.min(1, umurAdegan / 12) * (c.geser || 0) : mode === 'judul' ? 336 + Math.sin(time / 6) * 60 : player.x + (b && (bos.x - player.x) * b);
     const fy = c ? c.y + vh * 0.1 : mode === 'judul' ? 250 : player.y - 8 + (b && Math.max(-(map.bos.jauh || 60), (bos.y - 24 - player.y) * b));
     const clampX = v => Math.max(0, Math.min(map.PX - vw, v)), clampY = v => Math.max(0, Math.min(map.PY - vh, v));
@@ -1505,7 +1604,7 @@
         let ada = false;
         if (map.gambarAtas) { map.gambarAtas(tg, time); ada = true; }
         if (bos && map.bos.modul.drawJatuh) { map.bos.modul.drawJatuh(tg, bos, time); ada = true; }
-        if (mode === 'cerita') { Pembuka.gambar(tg, Pembuka.ADEGAN[adegan], umurAdegan, time); ada = true; }
+        if (mode === 'cerita' && !videoAktif) { Pembuka.gambar(tg, Pembuka.ADEGAN[adegan], umurAdegan, time); ada = true; }
         if (player.tebas > 0) { drawGolok(tg); ada = true; }
         if (tahanSerang && player.tahan > 0.14) {
           const r = player.siapPamor ? 14 + Math.sin(time * 18) * 2 : 16 - Math.min(1, player.tahan / 0.42) * 8;
@@ -1698,7 +1797,7 @@
       }
     } });
     if (bos) list.push({ y: bos.y, f: () => map.bos.modul.draw(g, bos, time, api) });
-    if (mode !== 'cerita' || Pembuka.ADEGAN[adegan].tokoh) list.push({ y: player.y, f: () => {
+    if (mode !== 'cerita' || videoAktif || Pembuka.ADEGAN[adegan].tokoh) list.push({ y: player.y, f: () => {
       // Bayangan gerakan guling
       for (const b of bayangGuling) {
         g.globalAlpha = b.t * 2.2;
@@ -1735,7 +1834,7 @@
     if (map.gambarAtas) map.gambarAtas(g, time);
     if (bos && map.bos.modul.drawJatuh) map.bos.modul.drawJatuh(g, bos, time);
 
-    if (mode === 'cerita') Pembuka.gambar(g, Pembuka.ADEGAN[adegan], umurAdegan, time);
+    if (mode === 'cerita' && !videoAktif) Pembuka.gambar(g, Pembuka.ADEGAN[adegan], umurAdegan, time);
 
     for (const f of fires) {
       const x = Math.round(f.x), y = Math.round(f.y), k = Math.floor(time * 14) % 2;
@@ -1785,7 +1884,7 @@
     const dt = Math.max(0, Math.min(0.05, (now - prev) / 1000)); prev = now; // bingkai pertama bisa bernilai minus
     update(dt); render();
     if ((miniT += dt) >= 0.12) { miniT = 0; segarkanMinimap(); }
-    if (audio && !bisu && audio.state === 'running' && mode !== 'judul') {
+    if (audio && !bisu && audio.state === 'running' && mode !== 'judul' && !videoAktif) {
       if (setelan.volMusik > 0.001) Musik.update(audio, musik, mode === 'tamat' || (!arena && (S.quest === 8 || S.quest === 26 || (S.quest === 27 && !S.bab5) || S.quest >= 51) && map === Desa) ? 'tamat' : bosAktif() ? (map === Istana ? 'durgasana' : map === MulutKala ? 'kala' : 'bos') : map.id);
       if (setelan.volSfx > 0.001 && mode === 'main' && !bosAktif()) Musik.ambience(audio, sfx, map.id, player, dt);
     }
