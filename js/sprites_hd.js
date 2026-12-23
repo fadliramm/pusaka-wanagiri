@@ -30,6 +30,8 @@ const SpritesHD = (() => {
     npc_dayang: 'assets/hd/npc_dayang.png',
     npc_jonggrang: 'assets/hd/npc_jonggrang.png',
     npc_jonggrangBatu: 'assets/hd/npc_jonggrangBatu.png',
+    npc_nara: 'assets/hd/npc_nara.png',
+    npc_patih: 'assets/hd/npc_patih.png',
   };
 
   // Skala tampilan (lebar dunia dalam satuan peta) agar proporsinya serasi di ruang 3D
