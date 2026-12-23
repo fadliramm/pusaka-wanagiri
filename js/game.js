@@ -611,7 +611,7 @@
     if (!bisu && setelan.suaraDialog !== false && typeof SuaraNPC !== 'undefined') {
       const vid = idSuaraNpc(talk.t, pemainBicara);
       const vol = setelan.volSuara ?? 0.9;
-      if (vid && vol > 0.001) talk.adaSuara = SuaraNPC.putar(vid, rawSpoken, vol);
+      if (vid && vol > 0.001) talk.adaSuara = SuaraNPC.putar(vid, rawSpoken, vol, null, S.nama);
     }
     $('teks').textContent = talk.teksKini.slice(0, talk.shown);
   }
