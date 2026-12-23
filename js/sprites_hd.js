@@ -17,6 +17,7 @@ const SpritesHD = (() => {
     kelapa: 'assets/hd/kelapa.png',
     sumur: 'assets/hd/sumur.png',
     pagar: 'assets/hd/pagar.png',
+    candi: 'assets/hd/candi.png',
     hero_laki: 'assets/hd/hero_laki.png',
     hero_perempuan: 'assets/hd/hero_perempuan.png',
     npc_empu: 'assets/hd/npc_empu.png',
@@ -32,6 +33,17 @@ const SpritesHD = (() => {
     npc_jonggrangBatu: 'assets/hd/npc_jonggrangBatu.png',
     npc_nara: 'assets/hd/npc_nara.png',
     npc_patih: 'assets/hd/npc_patih.png',
+    npc_raja: 'assets/hd/npc_raja.png',
+    npc_arga: 'assets/hd/npc_arga.png',
+    npc_dalang: 'assets/hd/npc_dalang.png',
+    npc_lilis: 'assets/hd/npc_lilis.png',
+    npc_buyung: 'assets/hd/npc_buyung.png',
+    npc_uda: 'assets/hd/npc_uda.png',
+    npc_sari: 'assets/hd/npc_sari.png',
+    npc_ujang: 'assets/hd/npc_ujang.png',
+    npc_inah: 'assets/hd/npc_inah.png',
+    npc_laras: 'assets/hd/npc_laras.png',
+    npc_tanjung: 'assets/hd/npc_tanjung.png',
   };
 
   // Skala tampilan (lebar dunia dalam satuan peta) agar proporsinya serasi di ruang 3D
@@ -59,6 +71,7 @@ const SpritesHD = (() => {
     batu: { w: 22, h: 16, zOff: 0 },
     papanInap: { w: 20, h: 24, zOff: 0 },
     palang: { w: 40, h: 18, zOff: 0 },
+    candi: { w: 128, h: 150, zOff: -8 },
   };
 
   const imgs = {};
