@@ -576,6 +576,7 @@
   }
   const VIDEO_AKHIR_BAB = {
     3: { src: 'assets/video/bab4_akhir.mp4', ariaLabel: 'Video Akhir Bagian Satu Pusaka Wanagiri' },
+    6: { src: 'assets/video/bab8_gerhana.mp4', ariaLabel: 'Video Gerhana Bab 8 Pusaka Wanagiri' },
     7: { src: 'assets/video/penutup.mp4', ariaLabel: 'Video Penutup Pusaka Wanagiri' },
   };
   function akhirBab(i) {
