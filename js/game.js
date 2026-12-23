@@ -592,7 +592,7 @@
     const p = $('potret'), pg = p.getContext('2d'), pHd = $('potretHd');
     pg.clearRect(0, 0, 16, 14);
     const charId = pemainBicara ? 'jaka' : talk.t.id;
-    const urlHd = pakai3D() && charId && typeof SpritesHD !== 'undefined' ? SpritesHD.getPortrait(charId) : null;
+    const urlHd = pakai3D() && charId && typeof SpritesHD !== 'undefined' ? SpritesHD.getPortrait(charId) : pakai3D() && !charId && talk.t.potret && typeof BosLukis !== 'undefined' ? BosLukis.potretBos(talk.t.name, talk.t.potret === map.bos?.potretKalah) : null;
     if (urlHd && pHd) {
       p.hidden = true; pHd.hidden = false; pHd.src = urlHd;
     } else {

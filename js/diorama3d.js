@@ -332,7 +332,10 @@ const Diorama3D = (() => {
       t = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, nearest ? gl.NEAREST : gl.LINEAR);
+      // Lukisan besar yang tampil kecil dihaluskan bertingkat (mipmap) supaya tidak berbintik
+      const kecil = !nearest && img instanceof HTMLImageElement && img.width >= 256 && img.width === img.height && (img.width & (img.width - 1)) === 0;
+      if (kecil) gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, nearest ? gl.NEAREST : kecil ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, nearest ? gl.NEAREST : gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -652,7 +655,13 @@ const Diorama3D = (() => {
         pushBill(getTex(img, true), i.x, i.z + (i.type === 'koin' ? 1 : 2 + Math.sin(time * 4)), i.y, img.width * 1.15, img.height * 1.15, false, 1, 0.5);
       }
       // Musuh (memakai sprite stylized 2.5D HD untuk seluruh 7 jenis musuh!)
+      const partikelBos = [];
       for (const e of enemies) {
+        if (typeof MusuhLukis !== 'undefined' && MusuhLukis.ada(e.type)) {
+          const l = MusuhLukis.pose(e, time, partikelBos);
+          pushBill(getTex(l.im, false), l.x, l.y, l.z, l.w, l.h, l.flip, 1, l.terang, l.tint, l.condong);
+          continue;
+        }
         const putih = e.kedip > 0;
         const f = e.gerak ? Math.floor((e.langkah || time * 6)) % 2 : 0;
         const hdE = hdAda ? SpritesHD.getEnemy(e.type, e.state, f, e.dir) : null;
@@ -679,15 +688,21 @@ const Diorama3D = (() => {
       // Bos (efek jurus/gelombang/jangkar + sosok bos Stylized 2.5D HD di atasnya!)
       if (bos && drawBossCanvas) {
         const bId = { candi: 'buto', kapal: 'nakhoda', kawah: 'penjaga', istana: 'durgasana', dasar: 'naga', pura: 'rangda', seger: 'ombak', mulutkala: 'kala' }[map.id];
-        const hdB = hdAda && bId ? SpritesHD.getBoss(bId, bos.state, Math.floor((bos.jalan || time) * 4) % 2) : null;
-        bossG.clearRect(0, 0, BOSS_W, BOSS_H);
-        bossG.save();
-        bossG.translate(BOSS_W / 2 - bos.x, BOSS_H - 12 - bos.y);
-        drawBossCanvas(bossG);
-        bossG.restore();
-        gl.bindTexture(gl.TEXTURE_2D, bossTex);
-        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, bossC);
-        pushBill(bossTex, bos.x, 0, bos.y - 0.1, BOSS_W, BOSS_H, false, 1, 0.45);
+        const lukis = typeof BosLukis !== 'undefined' && BosLukis.ada(bId) ? BosLukis.pose(bId, bos, player, time) : null;
+        const hdB = !lukis && hdAda && bId ? SpritesHD.getBoss(bId, bos.state, Math.floor((bos.jalan || time) * 4) % 2) : null;
+        if (!lukis) {
+          bossG.clearRect(0, 0, BOSS_W, BOSS_H);
+          bossG.save();
+          bossG.translate(BOSS_W / 2 - bos.x, BOSS_H - 12 - bos.y);
+          drawBossCanvas(bossG);
+          bossG.restore();
+          gl.bindTexture(gl.TEXTURE_2D, bossTex);
+          gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, bossC);
+          pushBill(bossTex, bos.x, 0, bos.y - 0.1, BOSS_W, BOSS_H, false, 1, 0.45);
+        } else {
+          partikelBos.push(...lukis.partikel);
+          for (const l of lukis.bills) pushBill(getTex(l.im, false), l.x, l.y, l.z, l.w, l.h, l.flip, l.alpha, l.terang, l.tint, l.condong);
+        }
         if (hdB) {
           const tintB = bos.kedip > 0 ? [2.6, 2.6, 2.6] : [1, 1, 1];
           const getar = ['ancang', 'semprot', 'raung', 'bidik', 'rapal', 'sembur', 'pusaran'].includes(bos.state) ? Math.sin(time * 60) * 1.8 : 0;
@@ -761,6 +776,7 @@ const Diorama3D = (() => {
         const c = p.warna && p.warna[0] === '#' ? [parseInt(p.warna.slice(1, 3), 16) / 255, parseInt(p.warna.slice(3, 5), 16) / 255, parseInt(p.warna.slice(5, 7), 16) / 255] : [1, 0.9, 0.7];
         addP(p.x, 9 + (0.6 - p.t) * 16, p.y, c[0], c[1], c[2], Math.min(1, p.t * 2.5), 7.5);
       }
+      for (const q of partikelBos) addP(...q);
       if (map.id === 'desa') for (const s of smoke) addP(s.x, 38 + s.a * 14, 232 - s.a * 3, 0.92, 0.88, 0.84, 0.38 * (1 - s.a / 2.6), 11 + s.a * 7);
       for (const l of melayang) {
         const mx = tx - 210 + (((l.x - (tx - 210)) % 420) + 420) % 420;
