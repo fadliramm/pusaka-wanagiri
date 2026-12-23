@@ -50,7 +50,7 @@ const Kontrol = (() => {
       [/^(Wayang Kulit|Benang|Sisik|Bahan|Tanda Damai|Kain Songket|Kerang|Lentera Induk)/, 'Ambil'],
       [/^(Pintu Candi|Gerbang|Gua|Mulut Kawah|Jalan Turun|Kapal Batu)/, 'Masuk'],
       [/^(Lentera|Obor|Tungku Tua)/, 'Nyalakan'], [/^(Genta|Lonceng|Bale Kulkul Pura)/, 'Bunyikan'],
-      [/^Cermin Perunggu/, 'Putar'], [/^Tuas/, 'Tarik'], [/^Pintu Air/, 'Buka'], [/^Meriam/, 'Tembak'],
+      [/^Cermin Perunggu/, 'Putar'], [/^Tuas/, 'Tarik'], [/^Pintu Air/, 'Buka'], [/^Meriam/, 'Tembak'], [/^Lesung/, 'Pukul'],
       [/^(Prasasti|Papan)/, 'Baca'], [/^(Nelayan|Buto Ijo)/, 'Bicara'], [/^Batu Nyale/, 'Sentuh'],
     ];
     const kata = t => t.id ? 'Bicara' : (KATA.find(k => k[0].test(t.name || '')) || [0, 'Periksa'])[1];

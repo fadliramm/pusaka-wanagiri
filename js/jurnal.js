@@ -242,16 +242,19 @@ const Jurnal = (() => {
     if (S.quest >= 50) buka('kala');
   }
 
+  // Misi lesung hanya ada selama gerhana; yang sudah tamat tanpa menyelesaikannya tetap bisa mencapai 100%.
+  const lesungTerlewat = S => S.quest >= 51 && S.lesung !== 2;
+
   function hitungPersen(S) {
     sinkronPustaka(S);
     const peta = Object.keys(S.kunjung || {}).length;
     const peti = PETI_IDS.filter(id => S.peti && S.peti[id]).length;
-    const side = [S.kantong === 2, S.golok >= 2, S.asah, S.jamuAkar, S.gunungan, S.ulosBerkah, S.kambojaBerkah, S.songketBerkah].filter(Boolean).length;
+    const side = [S.kantong === 2, S.golok >= 2, S.asah, S.jamuAkar, S.gunungan, S.ulosBerkah, S.kambojaBerkah, S.songketBerkah, S.lesung === 2].filter(Boolean).length;
     const istimewa = [S.tasMaks >= 12, S.jimat, S.terompah, S.rompi].filter(Boolean).length;
     const pustaka = PUSTAKA.filter(p => S.pustaka && S.pustaka[p.id] && S.pustaka[p.id].temu).length;
     const utama = Math.min(51, S.quest || 0);
     const total = utama + peta + peti + side * 3 + istimewa * 2 + pustaka;
-    const maks = 51 + 24 + PETI_IDS.length + 24 + 8 + PUSTAKA.length;
+    const maks = 51 + 24 + PETI_IDS.length + (lesungTerlewat(S) ? 24 : 27) + 8 + PUSTAKA.length;
     return { persen: Math.min(100, Math.round(total / maks * 100)), peta, peti, petiMaks: PETI_IDS.length, side, istimewa, pustaka };
   }
 
@@ -286,6 +289,7 @@ const Jurnal = (() => {
           { nama: 'Tiga Benang Ulos Kak Tiur', lokasi: 'Danau Toba, Hulu Pinus & Gua Dasar', selesai: S.ulosBerkah, status: S.ulosBerkah ? 'Selesai (+1 Melati)' : `${S.benang || 0}/3 benang ulos ditemukan` },
           { nama: 'Tiga Bunga Kamboja Ni Luh', lokasi: 'Girah, Setra Beringin & Pura', selesai: S.kambojaBerkah, status: S.kambojaBerkah ? 'Selesai (+1 Melati)' : `${S.kamboja || 0}/3 bunga kamboja dipetik` },
           { nama: 'Tiga Kain Songket Inaq Sari', lokasi: 'Desa Sade, Bukit Merese & Pantai Seger', selesai: S.songketBerkah, status: S.songketBerkah ? 'Selesai (+1 Kekuatan Golok)' : `${S.songket || 0}/3 kain songket ditemukan` },
+          { nama: 'Irama Lesung Nusantara', lokasi: 'Mbok Randa · Wanagiri dalam Gerhana', selesai: S.lesung === 2, status: S.lesung === 2 ? 'Selesai (+1 Melati)' : S.quest >= 51 ? 'Terlewat (hanya selama gerhana)' : S.lesung === 1 ? (Object.keys(S.ajak || {}).length >= 3 ? 'Pukul lesung mengikuti irama' : `${Object.keys(S.ajak || {}).length}/3 sahabat berkumpul`) : 'Temui Mbok Randa saat gerhana' },
         ];
         const barang = [
           ['Tas Anyaman Besar', S.tasMaks >= 12],
@@ -297,7 +301,7 @@ const Jurnal = (() => {
           <div class="jCard">
             <div class="jBarHead"><strong>Kemajuan Petualangan</strong><span>${p.persen}%</span></div>
             <div class="jBar"><div style="width:${p.persen}%"></div></div>
-            <p class="jStat">Peta: ${p.peta}/24 · Peti: ${p.peti}/${p.petiMaks} · Misi Sampingan: ${p.side}/8 · Pusaka Toko: ${p.istimewa}/4</p>
+            <p class="jStat">Peta: ${p.peta}/24 · Peti: ${p.peti}/${p.petiMaks} · Misi Sampingan: ${p.side}/9 · Pusaka Toko: ${p.istimewa}/4</p>
           </div>
           <div class="jCard">
             <h3>Misi Utama (${Simpanan.bab(S.quest)})</h3>

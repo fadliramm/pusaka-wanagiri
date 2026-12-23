@@ -389,7 +389,26 @@ const SuaraNPC = (() => {
   "pemain_perempuan|Kami datang untuk memperbaiki kesalahan itu! Dengarlah suara lesung dan gong warga dari seluruh Nusantara!": "pemain_perempuan_20.mp3",
   "kala|Guh...! Dentuman lesung dan gong dari seluruh penjuru bumi... tak tertahankan!": "kala_02.mp3",
   "pemain_laki|Segel ini akan kami tutup dengan benar. Tidak ada lagi yang akan mencuri atau menyimpan kuncinya demi nama besar.": "pemain_laki_21.mp3",
-  "pemain_perempuan|Segel ini akan kami tutup dengan benar. Tidak ada lagi yang akan mencuri atau menyimpan kuncinya demi nama besar.": "pemain_perempuan_21.mp3"
+  "pemain_perempuan|Segel ini akan kami tutup dengan benar. Tidak ada lagi yang akan mencuri atau menyimpan kuncinya demi nama besar.": "pemain_perempuan_21.mp3",
+  "mbok|Lesungnya masih sepi, Le. Gerhana hanya bisa diusir kalau semua orang memukul dalam satu irama.": "mbok_17.mp3",
+  "mbok|Ajaklah Mak Rubayah, Dayang Sumbi, dan Ratna Manggali ke lesung panjang di tengah desa.": "mbok_18.mp3",
+  "mbok|Kalau ketiganya sudah berkumpul, pukullah lesung itu dan pimpin iramanya!": "mbok_19.mp3",
+  "mbok|Belum semuanya berkumpul, Le. Cari Mak Rubayah, Dayang Sumbi, dan Ratna Manggali di sekitar alun-alun.": "mbok_20.mp3",
+  "mbok|Semua sudah memegang alu! Pukullah lesung panjang itu, Le, dan pimpin iramanya.": "mbok_21.mp3",
+  "mbok|Dengar itu, Le? Dari pesisir sampai gunung, semua memukul dalam satu irama!": "mbok_22.mp3",
+  "mbok|Ingat baik-baik ketukannya. Batara Kala hanya akan tersedak kalau tebasanmu tepat seperti tadi.": "mbok_23.mp3",
+  "rubayah|Menumbuk lesung? Dulu tiap subuh Mak menumbuk padi sambil menunggu Malin pulang.": "rubayah_15.mp3",
+  "rubayah|Tangan tua ini masih kuat, Nak. Mak akan menunggumu di samping lesung.": "rubayah_16.mp3",
+  "rubayah|Iramanya masih terngiang di telingaku. Pukulan kita terdengar sampai ke langit!": "rubayah_17.mp3",
+  "rubayah|Aluku sudah siap. Pukul lesungnya, kami akan mengikuti iramamu!": "rubayah_18.mp3",
+  "dayang|Alu dan lesung? Dahulu kupukul lesung sepanjang malam agar fajar datang lebih cepat.": "dayang_22.mp3",
+  "dayang|Kali ini bukan untuk menipu siapa pun, melainkan untuk memanggil pagi yang sungguhan. Aku ikut!": "dayang_23.mp3",
+  "dayang|Iramanya masih terngiang di telingaku. Pukulan kita terdengar sampai ke langit!": "dayang_24.mp3",
+  "dayang|Aluku sudah siap. Pukul lesungnya, kami akan mengikuti iramamu!": "dayang_25.mp3",
+  "ratna|Dulu tak ada yang mau berdiri di sampingku. Sekarang kau mengajakku memukul lesung bersama semua orang?": "ratna_13.mp3",
+  "ratna|Tentu saja aku mau! Ibu pasti tersenyum mendengarnya.": "ratna_14.mp3",
+  "ratna|Iramanya masih terngiang di telingaku. Pukulan kita terdengar sampai ke langit!": "ratna_15.mp3",
+  "ratna|Aluku sudah siap. Pukul lesungnya, kami akan mengikuti iramamu!": "ratna_16.mp3"
 };
 
   let aktifEl = null;

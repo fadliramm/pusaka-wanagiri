@@ -42,7 +42,7 @@
     // Bab 6
     penawar: 0, kamboja: 0, kambojaBerkah: false, lenteraDesa: {}, lenteraPura: false, cahayaWelas: false, tamat6: false,
     // Bab 7
-    tandaDamai: 0, songket: 0, songketBerkah: false, nyaleBatu: {}, jalanNyale: false, cahayaFajar: false, tamat7: false,
+    tandaDamai: 0, songket: 0, songketBerkah: false, nyaleBatu: {}, jalanNyale: false, cahayaFajar: false, tamat7: false, lesung: 0, ajak: {},
     // Bab 8
     lenteraKala: false, kerisDilebur: false, tamat8: false, rekorRush8: null,
     dongengLihat: {},
@@ -345,9 +345,9 @@
     namaDiLayar(); refreshHud(); kontrol.segarkanTampil(); simpan();
   }
 
-  // ---------- CERITA PEMBUKA ----------
+  // ---------- CERITA PEMBUKA & VIDEO CUTSCENE ----------
   let adegan = 0, umurAdegan = 0;
-  let videoMenutup = false, videoMenungguPutar = false, videoGagal = false, videoMulaiAt = 0, videoTimerFade = null;
+  let videoMenutup = false, videoMenungguPutar = false, videoMulaiAt = 0, videoTimerFade = null, videoOpsi = null, videoSesi = 0;
   const layarVideoEl = $('layarVideo');
   const videoEl = $('videoPembuka');
   const btnLewatiVideo = $('tombolLewatiVideo');
@@ -357,34 +357,41 @@
     $('cerita').hidden = false;
     pasangAdegan(0);
   }
-  function jatuhKeSlide() {
+  function gagalVideo() {
+    if (!videoAktif || videoMenutup) return;
+    const opsi = videoOpsi;
+    videoOpsi = null;
     if (videoTimerFade) { clearTimeout(videoTimerFade); videoTimerFade = null; }
     if (videoEl) { try { videoEl.pause(); videoEl.currentTime = 0; } catch { /* abaikan */ } }
     if (btnPutarVideo) btnPutarVideo.hidden = true;
     if (layarVideoEl) { layarVideoEl.classList.remove('tampil'); layarVideoEl.hidden = true; }
     videoAktif = false; videoMenutup = false; videoMenungguPutar = false;
     terapkanVolume();
-    if (mode === 'cerita') mulaiSlideCerita();
+    if (opsi && opsi.onGagal) opsi.onGagal();
+    else if (opsi && opsi.onSelesai) opsi.onSelesai();
   }
-  function tutupVideo(lanjutMain) {
+  function tutupVideo(lanjut = true) {
     if (!videoAktif || videoMenutup) return;
     videoMenutup = true; videoMenungguPutar = false;
+    const sesi = videoSesi;
+    const opsi = videoOpsi;
+    videoOpsi = null;
     if (videoTimerFade) { clearTimeout(videoTimerFade); videoTimerFade = null; }
     if (videoEl) { try { videoEl.pause(); videoEl.currentTime = 0; } catch { /* abaikan */ } }
     if (btnPutarVideo) btnPutarVideo.hidden = true;
     if (layarVideoEl) layarVideoEl.classList.remove('tampil');
     videoTimerFade = setTimeout(() => {
+      if (sesi !== videoSesi) return;
       videoTimerFade = null;
       if (layarVideoEl) layarVideoEl.hidden = true;
       videoAktif = false; videoMenutup = false;
       terapkanVolume();
-      if (lanjutMain && mode === 'cerita') mulaiBermain();
+      if (lanjut && opsi && opsi.onSelesai) opsi.onSelesai();
     }, 500);
   }
   if (videoEl) {
     videoEl.addEventListener('error', () => {
-      videoGagal = true;
-      if (videoAktif && !videoMenutup) jatuhKeSlide();
+      if (videoAktif && !videoMenutup) gagalVideo();
     });
     videoEl.addEventListener('ended', () => {
       if (videoAktif && !videoMenutup) tutupVideo(true);
@@ -397,11 +404,12 @@
     btnPutarVideo.addEventListener('click', e => {
       e.stopPropagation();
       if (!videoAktif || videoMenutup) return;
+      const sesi = videoSesi;
       videoMenungguPutar = false;
       btnPutarVideo.hidden = true;
       videoEl.muted = bisu;
       const p = videoEl.play();
-      if (p && typeof p.catch === 'function') p.catch(() => jatuhKeSlide());
+      if (p && typeof p.catch === 'function') p.catch(() => { if (sesi === videoSesi) gagalVideo(); });
     });
   }
   if (layarVideoEl) {
@@ -411,30 +419,37 @@
       if (e.pointerType === 'touch' && performance.now() - videoMulaiAt > 450) tutupVideo(true);
     });
   }
-  function mulaiVideoPembuka() {
-    if (!layarVideoEl || !videoEl || videoGagal || videoEl.error) { mulaiSlideCerita(); return; }
+  function putarVideoCutscene(src, { ariaLabel = 'Video Pusaka Wanagiri', onSelesai, onGagal } = {}) {
+    if (!layarVideoEl || !videoEl || !src) {
+      if (onGagal) onGagal(); else if (onSelesai) onSelesai();
+      return;
+    }
     if (videoTimerFade) { clearTimeout(videoTimerFade); videoTimerFade = null; }
+    const sesi = ++videoSesi;
+    videoOpsi = { onSelesai, onGagal };
     videoAktif = true; videoMenutup = false; videoMenungguPutar = false; videoMulaiAt = performance.now();
     terapkanVolume();
     if (typeof SuaraNPC !== 'undefined') SuaraNPC.henti();
     $('cerita').hidden = true;
     if (btnPutarVideo) btnPutarVideo.hidden = true;
+    layarVideoEl.setAttribute('aria-label', ariaLabel);
     layarVideoEl.classList.remove('tampil');
     layarVideoEl.hidden = false;
     void layarVideoEl.offsetWidth;
     layarVideoEl.classList.add('tampil');
     videoEl.muted = bisu;
-    try { videoEl.currentTime = 0; } catch { /* abaikan sebelum metadata siap */ }
+    videoEl.src = src;
+    videoEl.load();
     let janji = null;
-    try { janji = videoEl.play(); } catch { jatuhKeSlide(); return; }
+    try { janji = videoEl.play(); } catch { gagalVideo(); return; }
     if (janji && typeof janji.catch === 'function') {
       janji.catch(err => {
-        if (!videoAktif || videoMenutup) return;
+        if (sesi !== videoSesi || !videoAktif || videoMenutup) return;
         if (err && err.name === 'NotAllowedError' && btnPutarVideo) {
           videoMenungguPutar = true;
           btnPutarVideo.hidden = false;
         } else {
-          jatuhKeSlide();
+          gagalVideo();
         }
       });
     }
@@ -443,7 +458,11 @@
     menu.tutup(); S.nama = nama; terapkanKustom(kustom); namaDiLayar();
     mode = 'cerita'; document.body.classList.add('mulai', 'bercerita');
     kontrol.segarkanTampil(); segarkanMinimap();
-    mulaiVideoPembuka();
+    putarVideoCutscene('assets/video/pembuka.mp4', {
+      ariaLabel: 'Video Pembuka Pusaka Wanagiri',
+      onSelesai: () => { if (mode === 'cerita') mulaiBermain(); },
+      onGagal: () => { if (mode === 'cerita') mulaiSlideCerita(); },
+    });
   }
   function pasangAdegan(i) {
     const a = Pembuka.ADEGAN[adegan = i];
@@ -545,14 +564,30 @@
       'Di pesisir Karang Segara, lereng Argasari, dan pelataran Kotaraja, pagi kembali bersinar terang tanpa rasa takut.',
       'Dan di bengkel kecil di Desa Wanagiri, Jaka pulang sebagai pandai besi biasa — tetapi negerinya punya pagi lagi. Terima kasih sudah menemani Jaka sampai akhir!'],
   ];
-  function akhirBab(i) {
-    simpan(); mode = 'tamat'; fade = 0; $('tempat').classList.remove('tampil'); kontrol.segarkanTampil();
+  function tampilkanLayarTamat(i) {
+    document.body.classList.remove('bercerita');
+    mode = 'tamat'; fade = 0; $('tempat').classList.remove('tampil'); kontrol.segarkanTampil(); segarkanMinimap();
     $('babJudul').textContent = BAB[i][0]; $('babIsi').replaceChildren(...BAB[i].slice(1).map(t => { const p = document.createElement('p'); p.textContent = teks(t); return p; }));
     if (i === 3 || i === 7) {
       const p = document.createElement('p'), m = Math.round(S.waktu / 60); p.className = 'catatan';
       p.textContent = `Waktu bertualang: ${m >= 60 ? `${Math.floor(m / 60)} jam ` : ''}${m % 60} menit · ${i === 7 ? 'Ujian Delapan Penjaga kini terbuka di menu Peta & Jurnal (P)!' : 'Ujian Empat Penjaga kini terbuka di menu Peta & Jurnal (P)!'}`;
       $('babIsi').append(p);
     }
+  }
+  function akhirBab(i) {
+    simpan();
+    if (i === 7) {
+      mode = 'cerita'; player.moving = false; tahanSerang = false; held.clear();
+      document.body.classList.add('bercerita'); $('tempat').classList.remove('tampil');
+      kontrol.segarkanTampil(); segarkanMinimap();
+      putarVideoCutscene('assets/video/penutup.mp4', {
+        ariaLabel: 'Video Penutup Pusaka Wanagiri',
+        onSelesai: () => tampilkanLayarTamat(7),
+        onGagal: () => tampilkanLayarTamat(7),
+      });
+      return;
+    }
+    tampilkanLayarTamat(i);
   }
 
   let talk = null;
@@ -1362,6 +1397,7 @@
     if (id === 'barong' && S.quest === 37) return '!';
     if (id === 'mandalika' && [40, 42].includes(S.quest)) return '!';
     if (id === 'pangeranRinjani' && S.quest === 44) return '!';
+    if (map.id === 'gerhana' && S.quest < 51 && (id === 'mbok' ? !S.lesung : S.lesung === 1 && ['rubayah', 'dayang', 'ratna'].includes(id) && !S.ajak[id])) return '?';
     if (id === 'petani' && S.kantong === 1) return '?';
     if (id === 'buyung' && !S.asah && S.mutiara >= 3) return '?';
     if (id === 'lilis' && !S.jamuAkar && S.edelweis >= 3) return '?';
@@ -1906,7 +1942,7 @@
 
   // Untuk uji coba lewat konsol browser
   window.WANAGIRI = {
-    S, player, api, lempar, guling, serangPamor, jurnal, kontrol,
+    S, player, api, lempar, guling, serangPamor, jurnal, kontrol, akhirBab,
     get bos() { return bos; }, get hamparan() { return hamparan; }, blocked, nearest, masuk,
     get mode() { return mode; }, get map() { return map; }, get enemies() { return enemies; },
     get fires() { return fires; }, get items() { return items; }, get arena() { return arena; },
