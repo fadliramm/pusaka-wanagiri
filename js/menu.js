@@ -33,8 +33,36 @@ const Simpanan = (() => {
   function ekspor(d) {
     const blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
     const a = document.createElement('a'), url = URL.createObjectURL(blob);
-    a.href = url; a.download = `pusaka-wanagiri-${(d.S.nama || 'jaka').toLowerCase().replace(/\s+/g, '-')}.json`;
-    a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    a.href = url; a.download = `${namaBerkas(d)}.json`; a.style.display = 'none';
+    // Di HP unduhan sering baru dimulai sesudah pemain menjawab pertanyaan browser, jadi alamatnya dibiarkan hidup satu menit.
+    document.body.append(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 60000);
+  }
+  const namaBerkas = d => `pusaka-wanagiri-${(d.S.nama || 'jaka').toLowerCase().replace(/\s+/g, '-')}`;
+  // Berkas .txt, karena menu Bagikan di HP menolak .json. Isinya sama dan bisa diimpor.
+  function berkasBagi(d) {
+    try {
+      const f = new File([JSON.stringify(d)], `${namaBerkas(d)}.txt`, { type: 'text/plain' });
+      return navigator.canShare && navigator.canShare({ files: [f] }) ? f : null;
+    } catch { return null; }
+  }
+  // Kode simpanan: satu baris teks yang bisa disalin lewat WhatsApp, catatan, atau email.
+  const TANDA = 'WANAGIRI1:';
+  function kode(d) {
+    let s = ''; for (const b of new TextEncoder().encode(JSON.stringify(d))) s += String.fromCharCode(b);
+    return TANDA + btoa(s);
+  }
+  // Menerima isi berkas .json/.txt maupun kode simpanan, termasuk bila ada teks lain di sekitarnya.
+  function bacaTeks(teks) {
+    try {
+      const t = String(teks || ''), i = t.indexOf(TANDA);
+      if (i >= 0) {
+        const m = /^[A-Za-z0-9+/\s]+={0,2}/.exec(t.slice(i + TANDA.length));
+        const s = atob(m[0].replace(/\s+/g, ''));
+        return validasi(JSON.parse(new TextDecoder().decode(Uint8Array.from(s, c => c.charCodeAt(0)))));
+      }
+      return validasi(JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)));
+    } catch { return null; }
   }
   function validasi(d) {
     if (!d || typeof d !== 'object' || !d.S || typeof d.S !== 'object' || typeof d.peta !== 'string') return null;
@@ -43,7 +71,7 @@ const Simpanan = (() => {
     return d;
   }
 
-  return { baca, tulis, nomor, bab, lama, kapan, aman, bersihNama, NAMA_AWAL, PANJANG_NAMA, setelan, simpanSetelan, ekspor, validasi };
+  return { baca, tulis, nomor, bab, lama, kapan, aman, bersihNama, NAMA_AWAL, PANJANG_NAMA, setelan, simpanSetelan, ekspor, berkasBagi, kode, bacaTeks };
 })();
 
 // api: { S, namaPeta(id), data(), mulai(d), baru(nama), muatUlang(d), keJudul(), lanjut(), suara(), bisu(), setelan(), ubahSetelan(k, v), bukaJurnal() }
@@ -58,7 +86,12 @@ function buatMenu(api) {
     while (o.isi[pilih] && o.isi[pilih].mati) pilih++;
     el.classList.toggle('lebar', !!o.lebar);
     el.replaceChildren();
-    if (o.judul) el.append(buat('h2', '', o.judul));
+    if (o.judul) {
+      const kepala = buat('header'); kepala.append(buat('h2', '', o.judul));
+      // Selalu terlihat walau isinya panjang, supaya pemain HP tidak perlu mencari tombol keluar di paling bawah.
+      if (o.kembali) { const x = buat('button', 'silang', '✕'); x.type = 'button'; x.tabIndex = -1; x.setAttribute('aria-label', 'Tutup'); x.addEventListener('click', () => o.kembali()); kepala.append(x); }
+      el.append(kepala);
+    }
     if (o.info) el.append(buat('p', 'keterangan', o.info));
     if (o.nama) el.append(o.nama);
     if (o.ekstra) el.append(o.ekstra);
@@ -70,7 +103,7 @@ function buatMenu(api) {
       el.append(b);
     });
     if (o.kaki) el.append(buat('p', 'kaki', o.kaki));
-    el.hidden = false; sorot(pilih);
+    el.hidden = false; el.scrollTop = 0; sorot(pilih);
     if (o.nama) { o.nama.focus(); o.nama.select(); }
   }
   function sorot(i) { if (!layar || (layar.isi[i] && layar.isi[i].mati)) return; pilih = i; el.querySelectorAll(':scope > button').forEach((b, k) => { b.classList.toggle('aktif', k === i); if (k === i) b.scrollIntoView({ block: 'nearest' }); }); }
@@ -79,7 +112,7 @@ function buatMenu(api) {
 
   function tombol(e) {
     if (!layar) return;
-    const mengetik = e.target === layar.nama || e.target.tagName === 'INPUT';
+    const mengetik = e.target === layar.nama || ['INPUT', 'TEXTAREA'].includes(e.target.tagName);
     if (e.isComposing) return;
     if (e.code === 'Escape') { e.preventDefault(); if (layar.kembali && !e.repeat) layar.kembali(); return; }
     if (e.target.type === 'range') return;
@@ -142,25 +175,92 @@ function buatMenu(api) {
     });
   }
 
-  // ---------- IMPOR SIMPANAN ----------
-  function imporBerkas(kembali, sedangMain) {
-    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json';
+  // ---------- EKSPOR & IMPOR ----------
+  const kotakKode = (isi, baca) => {
+    const t = buat('textarea', 'kode'); t.value = isi; t.rows = 5; t.readOnly = baca; t.spellcheck = false;
+    t.autocapitalize = 'off'; t.setAttribute('autocomplete', 'off'); t.setAttribute('aria-label', 'Kode simpanan');
+    return t;
+  };
+  function cadangkan(d, kembali) {
+    const ulang = () => cadangkan(d, kembali), bagi = Simpanan.berkasBagi(d);
+    tampil({
+      judul: 'Ekspor permainan', kembali,
+      info: `${d.S.nama} · ${Simpanan.bab(d.S.quest)} · bermain ${Simpanan.lama(d.S.waktu)}`,
+      isi: [
+        { nama: 'Salin kode simpanan', ket: 'Paling mudah di HP: tempel ke WhatsApp atau catatan.', lakukan: () => salinKode(d, ulang) },
+        ...(bagi ? [{ nama: 'Bagikan sebagai berkas', ket: 'Kirim lewat WhatsApp, email, atau Drive.', lakukan() {
+          navigator.share({ files: [bagi], title: 'Simpanan Pusaka Wanagiri' }).catch(e => {
+            if (e && e.name !== 'AbortError') tampil({ judul: 'Tidak bisa dibagikan', info: 'Browser ini menolak membagikan berkas. Pakai "Salin kode simpanan" saja.', kembali: ulang, isi: [{ nama: 'Kembali', lakukan: ulang }] });
+          });
+        } }] : []),
+        { nama: 'Unduh berkas (.json)', ket: 'Masuk ke folder Unduhan / Download.', lakukan() {
+          Simpanan.ekspor(d);
+          tampil({ judul: 'Berkas sedang diunduh', info: 'Cek folder Unduhan / Download di perangkatmu. Kalau berkasnya tidak ada, pakai "Salin kode simpanan".', kembali: ulang, isi: [{ nama: 'Kembali', lakukan: ulang }] });
+        } },
+        { nama: 'Kembali', lakukan: kembali },
+      ],
+    });
+  }
+  function salinKode(d, kembali) {
+    const kotak = kotakKode(Simpanan.kode(d), true);
+    const layarKode = info => tampil({
+      judul: 'Kode simpanan', info, nama: kotak, kembali,
+      isi: [{ nama: 'Salin', lakukan: salin }, { nama: 'Kembali', lakukan: kembali }],
+    });
+    const hasil = ok => layarKode(ok ? 'Kode sudah tersalin! Tempel ke WhatsApp atau catatan, lalu di perangkat lain pilih "Impor simpanan".' : 'Browser tidak mengizinkan salin otomatis. Tekan lama kode di bawah, pilih semua, lalu salin.');
+    function salin() {
+      const cadangan = () => { kotak.focus(); kotak.select(); kotak.setSelectionRange(0, kotak.value.length); try { return document.execCommand('copy'); } catch { return false; } };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(kotak.value).then(() => hasil(true), () => hasil(cadangan()));
+      else hasil(cadangan());
+    }
+    layarKode('Menyalin kode...'); salin();
+  }
+
+  // Input berkas harus terpasang di halaman; tanpa itu sebagian browser HP membuangnya sebelum berkas dipilih.
+  let inputBerkas = null;
+  function pilihBerkas(terima) {
+    if (inputBerkas) inputBerkas.remove();
+    // Tanpa penyaring jenis berkas: di banyak HP, .json tampak abu-abu dan tidak bisa dipilih kalau disaring.
+    const inp = inputBerkas = document.createElement('input'); inp.type = 'file'; inp.hidden = true;
     inp.addEventListener('change', () => {
       const f = inp.files && inp.files[0]; if (!f) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const d = Simpanan.validasi(JSON.parse(String(reader.result || '')));
-          if (!d) throw new Error('Format tidak cocok');
-          if (!sedangMain) { api.mulai(d); }
-          else if (!api.muatUlang(d)) tampil({ judul: 'Gagal memuat', info: 'Browser menolak menyimpan data.', kembali, isi: [{ nama: 'Kembali', lakukan: kembali }] });
-        } catch {
-          tampil({ judul: 'Berkas Tidak Valid', info: 'Pastikan berkas adalah hasil ekspor simpanan Pusaka Wanagiri (.json).', kembali, isi: [{ nama: 'Kembali', lakukan: kembali }] });
-        }
-      };
-      reader.readAsText(f);
+      const pembaca = new FileReader();
+      pembaca.onload = () => terima(pembaca.result);
+      pembaca.onerror = () => terima('');
+      pembaca.readAsText(f);
     });
-    inp.click();
+    document.body.append(inp); inp.click();
+  }
+  function impor(kembali, sedangMain) {
+    const ulang = () => impor(kembali, sedangMain);
+    const terima = teks => {
+      const d = Simpanan.bacaTeks(teks);
+      if (!d) return tampil({ judul: 'Simpanan tidak terbaca', info: 'Pastikan berkas atau kodenya hasil ekspor Pusaka Wanagiri, dan kodenya tersalin utuh sampai akhir.', kembali: ulang, isi: [{ nama: 'Coba lagi', lakukan: ulang }] });
+      const kini = sedangMain ? api.data() : Simpanan.baca(0);
+      const hilang = Simpanan.aman(kini) ? '' : ` Permainan ${kini.S.nama} yang sekarang belum ada di tempat simpan, dan akan tergantikan.`;
+      tampil({
+        judul: 'Simpanan ditemukan!', kembali: ulang,
+        info: `${d.S.nama} · ${Simpanan.bab(d.S.quest)} · ${api.namaPeta(d.peta)} · bermain ${Simpanan.lama(d.S.waktu)}.${hilang}`,
+        isi: [
+          { nama: 'Mainkan simpanan ini', lakukan() {
+            if (!sedangMain) return api.mulai(d);
+            if (!api.muatUlang(d)) tampil({ judul: 'Gagal memuat', info: 'Browser menolak menyimpan data.', kembali, isi: [{ nama: 'Kembali', lakukan: kembali }] });
+          } },
+          { nama: 'Batal', lakukan: ulang },
+        ],
+      });
+    };
+    tampil({
+      judul: 'Impor simpanan', kembali,
+      isi: [
+        { nama: 'Tempel kode simpanan', ket: 'Kode dari menu Ekspor di perangkat lain.', lakukan() {
+          const kotak = kotakKode('', false); kotak.placeholder = 'Tempel kode di sini (WANAGIRI1:...)';
+          tampil({ judul: 'Tempel kode', nama: kotak, kembali: ulang, isi: [{ nama: 'Buka simpanan', lakukan: () => terima(kotak.value) }, { nama: 'Kembali', lakukan: ulang }] });
+        } },
+        { nama: 'Pilih berkas', ket: 'Berkas .json atau .txt hasil ekspor.', lakukan: () => pilihBerkas(terima) },
+        { nama: 'Kembali', lakukan: kembali },
+      ],
+    });
   }
 
   // ---------- LAYAR JUDUL ----------
@@ -172,7 +272,7 @@ function buatMenu(api) {
         ...(auto ? [{ ...baris(auto, 'Lanjutkan'), lakukan: () => api.mulai(auto) }] : []),
         { nama: 'Permainan baru', lakukan: () => baru(auto) },
         ...(ada ? [{ nama: 'Muat permainan', lakukan: () => muat(judul, false) }] : []),
-        { nama: 'Impor simpanan (.json)', ket: 'Buka berkas cadangan dari perangkat lain.', lakukan: () => imporBerkas(judul, false) },
+        { nama: 'Impor simpanan', ket: 'Dari berkas atau kode simpanan perangkat lain.', lakukan: () => impor(judul, false) },
         { nama: 'Pengaturan', lakukan: () => pengaturan(judul) },
       ],
       kaki: '↑ ↓ pilih · Enter setuju · Gamepad & layar sentuh didukung',
@@ -330,7 +430,7 @@ function buatMenu(api) {
           const s = Simpanan.baca(n), lain = s && (s.S.nama !== d.S.nama || (s.S.waktu || 0) > (d.S.waktu || 0));
           return { ...baris(s, `Tempat ${n}`), lakukan: () => lain ? tanya(`Ganti isi Tempat ${n}?`, `Permainan ${s.S.nama} (${Simpanan.bab(s.S.quest)}, ${Simpanan.lama(s.S.waktu)}) di tempat ini akan hilang.`, 'Ya, ganti', () => ke(n), () => simpan(d, kembali, selesai)) : ke(n) };
         }),
-        { nama: 'Unduh cadangan (.json)', ket: 'Simpan ke perangkat sebagai berkas JSON.', lakukan() { Simpanan.ekspor({ ...d, kapan: Date.now() }); tampil({ judul: 'Cadangan Diunduh', info: 'Berkas simpanan .json berhasil diunduh.', kembali, isi: [{ nama: 'Kembali', lakukan: kembali }] }); } },
+        { nama: 'Ekspor / cadangkan', ket: 'Pindahkan permainan ke HP atau laptop lain.', lakukan: () => cadangkan({ ...d, kapan: Date.now() }, () => simpan(d, kembali, selesai)) },
         { nama: 'Kembali', lakukan: kembali },
       ],
     });
@@ -352,7 +452,7 @@ function buatMenu(api) {
       isi: [
         ...(auto ? [{ ...baris(auto, 'Otomatis'), lakukan: () => buka({ ...auto, otomatis: true }) }] : []),
         ...Simpanan.nomor().map(n => { const s = Simpanan.baca(n); return { ...baris(s, `Tempat ${n}`), mati: !s, lakukan: () => buka(s) }; }),
-        { nama: 'Impor dari berkas (.json)', ket: 'Muat berkas cadangan dari perangkat.', lakukan: () => imporBerkas(kembali, sedangMain) },
+        { nama: 'Impor simpanan', ket: 'Dari berkas atau kode simpanan perangkat lain.', lakukan: () => impor(() => muat(kembali, sedangMain), sedangMain) },
         { nama: 'Kembali', lakukan: kembali },
       ],
     });

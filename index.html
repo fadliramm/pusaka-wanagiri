@@ -64,9 +64,9 @@
   #menu { display: flex; flex-direction: column; gap: 7px; width: min(560px, 94vw); font-size: 17px; text-align: left; }
   #menu.lebar { width: min(860px, 96vw); }
   #menu[hidden], #cerita[hidden] { display: none; }
-  body > #menu { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); max-height: 94vh; overflow: auto; padding: 16px 22px; background: #3a211b; border: 4px solid #d9a657; outline: 4px solid #2b1a17; }
+  body > #menu { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); max-height: 94vh; max-height: 94dvh; overflow: auto; padding: 16px 22px; background: #3a211b; border: 4px solid #d9a657; outline: 4px solid #2b1a17; }
   #judul:has(#menu.lebar) h1, #judul:has(#menu.lebar) > p { display: none; }
-  #judul > #menu.lebar { max-height: 94vh; overflow: auto; padding: 14px 20px; background: rgba(58, 33, 27, .96); border: 4px solid #d9a657; outline: 4px solid #2b1a17; border-radius: 6px; }
+  #judul > #menu.lebar { max-height: 94vh; max-height: 94dvh; overflow: auto; padding: 14px 20px; background: rgba(58, 33, 27, .96); border: 4px solid #d9a657; outline: 4px solid #2b1a17; border-radius: 6px; }
   .kustomGrid { display: grid; grid-template-columns: 248px 1fr; gap: 14px; align-items: start; margin: 2px 0 4px; }
   @media (max-width: 680px) { .kustomGrid { grid-template-columns: 1fr; } }
   .kustomKiri { display: flex; flex-direction: column; align-items: center; gap: 7px; background: rgba(29, 16, 14, .5); border: 2px solid #8a5a3c; border-radius: 6px; padding: 10px; }
@@ -84,6 +84,12 @@
   #menu .kustomPil button { padding: 4px 8px; font-size: 13px; display: inline-flex; align-items: center; gap: 5px; border-width: 2px; text-align: left; }
   #menu .kustomPil button.terpilih, #menu .kustomGender button.terpilih { border-color: #f2c55c; background: #7a2f2a; color: #fff6dd; }
   .swatch { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255, 246, 221, .7); flex: none; display: inline-block; }
+  #menu > header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: center; flex: none; min-height: 44px; padding: 0 50px; }
+  body > #menu > header, #judul > #menu.lebar > header { top: -16px; margin: -16px -22px 0; padding: 10px 62px 6px; background: #3a211b; }
+  #judul > #menu.lebar > header { top: -14px; margin: -14px -20px 0; }
+  #menu > header .silang { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; padding: 0; font-size: 20px; line-height: 1; border-color: #d9a657; }
+  #menu > button { flex: none; }
+  #menu textarea { font: 14px/1.35 monospace; width: 100%; flex: none; color: #2b1a17; background: #f6e7c1; border: 3px solid #d9a657; border-radius: 4px; padding: 8px; resize: none; word-break: break-all; user-select: text; -webkit-user-select: text; }
   #menu h2 { font-size: 27px; color: #f2c55c; text-align: center; }
   #menu .keterangan { font-size: 18px; line-height: 1.4; text-align: center; margin-bottom: 4px; }
   #menu .kaki { font-size: 15px; color: #d9c7a3; text-align: center; margin-top: 3px; }
@@ -109,7 +115,7 @@
   .setelanBox { display: flex; flex-direction: column; gap: 10px; padding: 8px 10px; background: rgba(29, 16, 14, .45); border: 2px solid #6d4633; border-radius: 4px; margin-bottom: 4px; }
   .sliderRow { display: flex; flex-direction: column; gap: 4px; font-size: 16px; color: #f6e7c1; }
   .sliderRow input[type="range"] { width: 100%; accent-color: #f2c55c; cursor: pointer; padding: 0; border: none; background: transparent; }
-  #jurnal { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(720px, 95vw); max-height: 92vh; display: flex; flex-direction: column; padding: 18px 22px; background: #3a211b; border: 4px solid #d9a657; outline: 4px solid #2b1a17; font-size: 16px; z-index: 20; }
+  #jurnal { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(720px, 95vw); max-height: 92vh; max-height: 92dvh; display: flex; flex-direction: column; padding: 18px 22px; background: #3a211b; border: 4px solid #d9a657; outline: 4px solid #2b1a17; font-size: 16px; z-index: 20; }
   #jurnal[hidden] { display: none; }
   #jurnal header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
   #jurnal h2 { font-size: 24px; color: #f2c55c; }
@@ -262,7 +268,7 @@
   #babIsi { display: grid; gap: 16px; justify-items: center; }
   #tamat strong { font-size: clamp(40px, 8.5vmin, 90px); line-height: 1; color: #f2c55c; }
   #tamat .tekan { animation: kedip 1.6s ease-in-out infinite; }
-  #panel { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(600px, 94vw); max-height: 94vh; overflow: auto; padding: 18px 22px; background: #3a211b; border: 4px solid #d9a657; outline: 4px solid #2b1a17; font-size: 17px; }
+  #panel { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(600px, 94vw); max-height: 94vh; max-height: 94dvh; overflow: auto; padding: 18px 22px; background: #3a211b; border: 4px solid #d9a657; outline: 4px solid #2b1a17; font-size: 17px; }
   #panel[hidden] { display: none; }
   #panel header { position: sticky; top: -18px; z-index: 1; display: flex; align-items: center; gap: 12px; margin: -18px 0 8px; padding: 14px 0 8px; background: #3a211b; }
   #panel header h2 { flex: 1; }
@@ -276,6 +282,7 @@
   body:has(:is(#panel, #jurnal):not([hidden])) :is(#tombolJeda, #tombolJurnal, #tombolPenuh, #petunjuk) { display: none; }
   @media (max-width: 820px), (max-height: 500px) {
     body.mulai:has(:is(#panel, #jurnal):not([hidden])) :is(#hudMelati, #tujuan, #minimap) { display: none; }
+    body.mulai.jeda :is(#hudMelati, #tujuan, #minimap) { display: none; }
   }
   @media (max-height: 500px) {
     #panel header { padding: 8px 0 4px; margin-bottom: 4px; }

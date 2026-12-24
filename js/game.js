@@ -184,7 +184,7 @@
     siapkanSuara();
     if (mode === 'judul' || mode === 'jeda') {
       menu.tombol(e);
-      if (e.code === 'KeyM' && !e.repeat && e.target.tagName !== 'INPUT') gantiSuara();
+      if (e.code === 'KeyM' && !e.repeat && !['INPUT', 'TEXTAREA'].includes(e.target.tagName)) gantiSuara();
       return;
     }
     if (mode === 'jurnal') {
